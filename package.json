@@ -1,0 +1,55 @@
+{
+  "name": "dalumn",
+  "private": true,
+  "scripts": {
+    "prettier": "prettier --write .",
+    "prepare": "ts-patch install -s",
+    "dev-api": "ts-node-dev --respawn --transpile-only src/api/index.ts",
+    "dev": "concurrently \"yarn dev-api\"",
+    "build": "echo \"TODO, use docker to run prod\"",
+    "bootstrap": "echo \"TODO\"",
+    "generate-openapi": "ts-node src/api/generate-openapi.ts",
+    "dc": "docker-compose -f .docker/compose/docker-compose.yml",
+    "db-call": "docker exec -e PGPASSWORD=root dalumn-pg psql -U root -c",
+    "db-recreate": "yarn db-drop && yarn db-create",
+    "db-create": "yarn db-call \"CREATE DATABASE dalumn\"",
+    "db-drop": "yarn db-call \"DROP DATABASE IF EXISTS dalumn\"",
+    "db-reset-force": "node scripts/db-reset-force.js",
+    "db-reset": "node scripts/db-reset.js",
+    "db-seed": "npx prisma db seed",
+    "db-migration-create": "npx prisma migrate dev --name $1"
+  },
+  "devDependencies": {
+    "@tsconfig/node16": "^1.0.3",
+    "@types/cors": "^2.8.12",
+    "@types/express": "^4.17.13",
+    "@types/node": "^18.7.16",
+    "@types/swagger-jsdoc": "^6.0.1",
+    "@types/swagger-ui-express": "^4.1.3",
+    "@types/uuid": "^8.3.4",
+    "dotenv": "^16.0.2",
+    "prettier": "^2.7.1",
+    "prisma": "^4.3.1",
+    "ts-node": "^10.9.1",
+    "ts-node-dev": "^2.0.0",
+    "ts-patch": "^2.0.2",
+    "ttypescript": "^1.5.13",
+    "typescript": "^4.8.3",
+    "typescript-transform-paths": "^3.3.1"
+  },
+  "dependencies": {
+    "@prisma/client": "^4.3.1",
+    "concurrently": "^7.4.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.1",
+    "express-http-context": "^1.2.4",
+    "express-openapi-validator": "^4.13.8",
+    "swagger-jsdoc": "^6.2.5",
+    "swagger-ui-express": "^4.5.0",
+    "uuid": "^9.0.0"
+  },
+  "prisma": {
+    "schema": "src/data/prisma/schema.prisma",
+    "seed": "ts-node src/data/prisma/seed.ts"
+  }
+}

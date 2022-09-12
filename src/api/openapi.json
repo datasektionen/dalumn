@@ -1,0 +1,65 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "dAlumn",
+    "version": "1.0.0",
+    "license": {
+      "name": "Swagger spec",
+      "url": "openapi.json"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.dalumn.se",
+      "description": "Etimo server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "jwtCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ea-jwt"
+      },
+      "refreshTokenCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ea-rt"
+      },
+      "ApiKeyParameter": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "apiKey"
+      }
+    }
+  },
+  "paths": {
+    "/auth/login/{provider}": {
+      "get": {
+        "summary": "Start a login request",
+        "responses": {
+          "301": {
+            "description": "Redirection to OAuth2 service.",
+            "headers": {
+              "Location": {
+                "description": "URI to OAuth2 token endpoint.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    }
+  },
+  "tags": []
+}

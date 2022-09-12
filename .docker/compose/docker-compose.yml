@@ -1,0 +1,27 @@
+version: '3.8'
+
+volumes:
+  db-data:
+    name: dalumn-db
+    driver: local
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: dalumn-pg
+    env_file: ../../.env.defaults
+    volumes:
+      - db-data:/data/db
+    ports:
+      - 5432:5432
+    labels:
+      - 'com.dalumn.postgres'
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: dalumn-pgadmin
+    env_file: ../../.env.defaults
+    ports:
+      - 8011:80
+    depends_on:
+      - postgres
