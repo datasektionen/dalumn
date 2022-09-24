@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 
 export const errorMiddleware = () => {
   return (error: Error, _req: Request, res: Response, next: NextFunction) => {
+    console.log(error);
     switch (error.name) {
       // TODO
 

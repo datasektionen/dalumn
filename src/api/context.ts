@@ -1,5 +1,6 @@
 import { uuid } from '@/common';
-import { IContext } from '@/types';
+import { GroupRepository } from '@/data';
+import { IContext } from '@/service';
 import { Request, Response } from 'express';
 
 export class Context implements IContext {
@@ -7,5 +8,11 @@ export class Context implements IContext {
 
   constructor(private req: Request, private res: Response) {
     this.requestId = req.get('X-Request-Id') ?? uuid();
+  }
+
+  public get repositories(): IContext['repositories'] {
+    return {
+      group: new GroupRepository(),
+    };
   }
 }

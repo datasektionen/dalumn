@@ -7,7 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 import { contextMiddleware, setContextMiddleware } from './middleware/context-middlware';
 import { errorMiddleware } from './middleware/error-middleware';
 import OpenApiDocument from './openapi.json';
-import { AuthController } from './resources';
+import { AuthController, GroupController } from './resources';
 
 export class DalumnServer {
   private port: number;
@@ -71,6 +71,7 @@ export class DalumnServer {
   private setupRoutes() {
     console.log('Setting up routes');
     this.express.use(new AuthController().routes);
+    this.express.use(new GroupController().routes);
   }
 
   private setupErrorHandler() {

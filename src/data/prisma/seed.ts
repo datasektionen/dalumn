@@ -9,3 +9,5 @@ for (const seed of seeds) {
   // TODO: Perhaps execSync?
   exec(`npx ts-node ${__dirname}/seeds/${seed}`);
 }
+
+// TODO: seed-clean
