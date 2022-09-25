@@ -17,6 +17,8 @@
     "db-reset-force": "node scripts/db-reset-force.js",
     "db-reset": "node scripts/db-reset.js",
     "db-seed": "npx prisma db seed",
+    "db-start": "node scripts/db-start.js",
+    "db-stop": "yarn dc down",
     "db-migration-create": "npx prisma migrate dev --name"
   },
   "devDependencies": {
