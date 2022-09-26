@@ -1,4 +1,4 @@
-import { InternalServerError } from '@/common';
+import { InternalServerError, NotFoundError } from '@/common';
 
 export const catchErrors = async <T>(fn: () => Promise<T>) => {
   try {
@@ -11,6 +11,7 @@ export const catchErrors = async <T>(fn: () => Promise<T>) => {
 const handleError = (error: any): Error => {
   console.log(error);
   switch (error.constructor) {
+    // TODO: Check error codes
     default:
       return new InternalServerError(error.message);
   }

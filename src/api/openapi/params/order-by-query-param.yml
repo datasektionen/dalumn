@@ -1,0 +1,7 @@
+x-template: &orderByQueryParam
+  name: orderBy
+  in: query
+  description: The order of the result set.
+  example: 'id~desc'
+  schema:
+    type: string

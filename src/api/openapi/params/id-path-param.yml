@@ -1,4 +1,4 @@
-x-template: &idParam
+x-template: &idPathParam
   name: id
   in: path
   required: true

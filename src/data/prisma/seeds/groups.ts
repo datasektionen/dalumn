@@ -13,7 +13,8 @@ const data: Prisma.GroupCreateInput[] = [
 ];
 
 async function main() {
-  await prisma.group.createMany({ data });
+  const a = await prisma.group.createMany({ data });
+  console.log(a);
 }
 
 main()
