@@ -1,8 +1,8 @@
 import { NotImplementedError } from '@/common';
-import { CreateGroupService, GetGroupService } from '@/service';
+import { CreateGroupService, GetGroupService, UpdateGroupService } from '@/service';
 import { Group } from '@prisma/client';
 import { Request, Response, Router } from 'express';
-import { createdResponse, endpoint, getContext, okResponse, paginatedResponse } from '../../utils';
+import { createdResponse, endpoint, getContext, noContentResponse, okResponse, paginatedResponse } from '../../utils';
 import { getPaginationOptions } from '../../utils/pagination-helper';
 import { GroupMapper } from './group-mapper';
 
@@ -33,6 +33,27 @@ export class GroupController {
     /**
      * @openapi
      * /groups:
+     *   get:
+     *     summary: Get a list of groups
+     *     operationId: getGroups
+     *     parameters:
+     *       - *skipQueryParam
+     *       - *takeQueryParam
+     *       - *orderByQueryParam
+     *     responses:
+     *       200:
+     *         description: The request was successful.
+     *         content: *groupsContent
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *     tags:
+     *       - Groups
+     */
+    router.get('/groups', endpoint(this.getMany));
+
+    /**
+     * @openapi
+     * /groups:
      *   post:
      *     summary: Create a group
      *     operationId: createGroup
@@ -53,24 +74,24 @@ export class GroupController {
 
     /**
      * @openapi
-     * /groups:
-     *   get:
-     *     summary: Get a list of groups
-     *     operationId: getGroups
+     * /groups/{id}:
+     *   put:
+     *     summary: Update a group
+     *     operationId: updateGroups
      *     parameters:
-     *       - *skipQueryParam
-     *       - *takeQueryParam
-     *       - *orderByQueryParam
+     *       - *idPathParam
+     *     requestBody:
+     *       required: true
+     *       content: *groupContent
      *     responses:
-     *       200:
-     *         description: The request was successful.
-     *         content: *groupsContent
+     *       204: *noContentResponse
      *       400: *badRequestResponse
      *       401: *unauthorizedResponse
+     *       409: *conflictResponse
      *     tags:
      *       - Groups
      */
-    router.get('/groups', endpoint(this.getMany));
+    router.put('/groups/:id', endpoint(this.update));
 
     /**
      * @openapi
@@ -127,6 +148,17 @@ export class GroupController {
     const data = await service.create(input);
 
     return createdResponse(res, data);
+  };
+
+  private update = async (req: Request, res: Response) => {
+    const payload = req.body;
+    const { id } = req.params;
+    const service = new UpdateGroupService(getContext());
+
+    const input = GroupMapper.preProcess(payload);
+    await service.update(id, input);
+
+    return noContentResponse(res);
   };
 
   private search = async (req: Request, res: Response) => {

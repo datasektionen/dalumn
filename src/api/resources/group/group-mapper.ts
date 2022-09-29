@@ -1,4 +1,4 @@
-import { GroupDto, INewGroup } from '@/types';
+import { GroupDto, INewGroup, IUpdateGroup } from '@/types';
 import { Group } from '@prisma/client';
 
 export class GroupMapper {
@@ -22,7 +22,7 @@ export class GroupMapper {
     };
   }
 
-  public static preProcess({ bio, name }: INewGroup): INewGroup {
+  public static preProcess({ bio, name }: INewGroup | IUpdateGroup): INewGroup | IUpdateGroup {
     return {
       bio: bio.trim(),
       name: name.trim(),

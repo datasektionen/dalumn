@@ -9,6 +9,10 @@ export const createdResponse = (res: Response, resource: { id: string }) => {
   res.status(201).json({ id: resource.id });
 };
 
+export const noContentResponse = (res: Response) => {
+  res.status(204).send();
+};
+
 export function paginatedResponse<T>(
   res: Response,
   path: string,

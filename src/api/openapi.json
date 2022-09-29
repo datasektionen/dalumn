@@ -136,12 +136,21 @@
         "tags": [
           "Groups"
         ]
-      }
-    },
-    "/groups": {
-      "post": {
-        "summary": "Create a group",
-        "operationId": "createGroup",
+      },
+      "put": {
+        "summary": "Update a group",
+        "operationId": "updateGroups",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -153,22 +162,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The request was successful.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "ID of the created resource."
-                    }
-                  }
-                }
-              }
-            }
+          "204": {
+            "description": "The request was successful."
           },
           "400": {
             "description": "The request was invalid and could/would not be processed."
@@ -183,7 +178,9 @@
         "tags": [
           "Groups"
         ]
-      },
+      }
+    },
+    "/groups": {
       "get": {
         "summary": "Get a list of groups",
         "operationId": "getGroups",
@@ -229,12 +226,46 @@
                   }
                 }
               }
-            },
-            "links": {
-              "GroupById": {
-                "operationId": "getGroup",
-                "parameters": {
-                  "id": "$response.body#/id"
+            }
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          }
+        },
+        "tags": [
+          "Groups"
+        ]
+      },
+      "post": {
+        "summary": "Create a group",
+        "operationId": "createGroup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Group"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request was successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "ID of the created resource."
+                    }
+                  }
                 }
               }
             }
@@ -244,6 +275,9 @@
           },
           "401": {
             "description": "The request was unauthorized."
+          },
+          "409": {
+            "description": "The request resulted in a conflict."
           }
         },
         "tags": [
