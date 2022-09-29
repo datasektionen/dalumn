@@ -14,9 +14,11 @@ export class DalumnServer {
   private express: Application;
   private server?: Server;
   private ready?: boolean;
+  private root: string;
 
   constructor(port?: number) {
     this.port = port ?? 3000;
+    this.root = getEnvVariable('API_ROOT', '/');
     this.express = express();
   }
 
@@ -70,8 +72,8 @@ export class DalumnServer {
 
   private setupRoutes() {
     console.log('Setting up routes');
-    this.express.use(new AuthController().routes);
-    this.express.use(new GroupController().routes);
+    this.express.use(this.root, new AuthController().routes);
+    this.express.use(this.root, new GroupController().routes);
   }
 
   private setupErrorHandler() {
