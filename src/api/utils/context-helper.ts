@@ -1,4 +1,4 @@
-import { IContext } from '@/types';
+import { IContext } from '@/service';
 import httpContext from 'express-http-context';
 
 export const getContext = (): IContext => {

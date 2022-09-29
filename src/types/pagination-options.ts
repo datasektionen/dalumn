@@ -9,4 +9,4 @@ export type OrderByOption<K> = Record<keyof K, 'asc' | 'desc'> | {};
 
 export type SearchPaginationOptions<T> = {
   search: string;
-} & Omit<PaginationOptions<T>, "where">
+} & Omit<PaginationOptions<T>, 'where'>;
