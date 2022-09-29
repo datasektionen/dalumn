@@ -4,11 +4,12 @@
   "scripts": {
     "prettier": "prettier --write .",
     "prepare": "ts-patch install -s",
-    "dev-api": "ts-node-dev --respawn --transpile-only --exit-child src/api/index.ts",
+    "dev-api": "ts-node-dev --respawn --transpile-only --exit-child --clear src/api/index.ts",
     "dev-web": "echo \"TODO\"",
     "dev": "concurrently \"yarn dev-api\" \"yarn dev-web\"",
     "build": "echo \"TODO, use docker to run prod\"",
     "bootstrap": "echo \"TODO\"",
+    "generate": "yarn generate-openapi",
     "generate-openapi": "ts-node src/api/generate-openapi.ts",
     "dc": "docker-compose -f .docker/compose/docker-compose.yml",
     "db-call": "docker exec -e PGPASSWORD=root dalumn-pg psql -U root -c",
