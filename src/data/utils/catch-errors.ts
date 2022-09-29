@@ -1,4 +1,4 @@
-import { InternalServerError, NotFoundError } from '@/common';
+import { ConflictError, InternalServerError } from '@/common';
 
 export const catchErrors = async <T>(fn: () => Promise<T>) => {
   try {
@@ -9,9 +9,13 @@ export const catchErrors = async <T>(fn: () => Promise<T>) => {
 };
 
 const handleError = (error: any): Error => {
-  console.log(error);
-  switch (error.constructor) {
+  // https://www.prisma.io/docs/reference/api-reference/error-reference
+  switch (error.code) {
     // TODO: Check error codes
+
+    case 'P2002': // Unique constraint failed on the {constraint}
+      return new ConflictError(error.message);
+
     default:
       return new InternalServerError(error.message);
   }

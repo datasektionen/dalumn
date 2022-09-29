@@ -55,6 +55,16 @@
             "type": "string",
             "description": "A description of the group",
             "example": "Folk som började 2017"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
           }
         },
         "required": [
@@ -124,11 +134,56 @@
           }
         },
         "tags": [
-          "Group"
+          "Groups"
         ]
       }
     },
     "/groups": {
+      "post": {
+        "summary": "Create a group",
+        "operationId": "createGroup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Group"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request was successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "ID of the created resource."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "409": {
+            "description": "The request resulted in a conflict."
+          }
+        },
+        "tags": [
+          "Groups"
+        ]
+      },
       "get": {
         "summary": "Get a list of groups",
         "operationId": "getGroups",
@@ -174,6 +229,14 @@
                   }
                 }
               }
+            },
+            "links": {
+              "GroupById": {
+                "operationId": "getGroup",
+                "parameters": {
+                  "id": "$response.body#/id"
+                }
+              }
             }
           },
           "400": {
@@ -184,7 +247,7 @@
           }
         },
         "tags": [
-          "Group"
+          "Groups"
         ]
       }
     },
@@ -239,11 +302,11 @@
         ],
         "responses": {
           "501": {
-            "description": "The endpoint has no implementation yet."
+            "description": "The endpoint is not yet implemented."
           }
         },
         "tags": [
-          "Group"
+          "Groups"
         ]
       }
     }

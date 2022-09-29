@@ -4,7 +4,7 @@ import { definition } from './openapi/definition';
 
 const options: swaggerJSDoc.OAS3Options = {
   apis: [
-    `${__dirname}/../types/**/*-dto.ts`,
+    `${__dirname}/../types/**/*.ts`,
     `${__dirname}/resources/**/*.ts`,
     `${__dirname}/resources/**/openapi/*.yml`,
     `${__dirname}/openapi/**/*.yml`,

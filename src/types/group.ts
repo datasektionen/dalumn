@@ -1,13 +1,7 @@
-export interface IGroup {
-  id: string;
-  name: string;
-  bio: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { Group } from '@prisma/client';
 
-export type INewGroup = Omit<IGroup, 'id' | 'createdAt' | 'updatedAt'>;
-export type IPartialGroup = Omit<Pick<IGroup, 'id'> & Partial<IGroup>, 'createdAt' | 'updatedAt'>;
+export type INewGroup = Omit<Group, 'id' | 'createdAt' | 'updatedAt'>;
+export type IPartialGroup = Omit<Pick<Group, 'id'> & Partial<Group>, 'createdAt' | 'updatedAt'>;
 
 /**
  * @openapi

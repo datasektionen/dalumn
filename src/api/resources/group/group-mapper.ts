@@ -1,13 +1,8 @@
-import { GroupDto, IGroup } from '@/types';
-
-interface Test {
-  a: string;
-}
+import { GroupDto, INewGroup } from '@/types';
+import { Group } from '@prisma/client';
 
 export class GroupMapper {
-  // TODO
-
-  public static toGroupDto(group: IGroup): GroupDto {
+  public static toGroupDto(group: Group): GroupDto {
     return {
       id: group.id,
       name: group.name,
@@ -17,7 +12,7 @@ export class GroupMapper {
     };
   }
 
-  public static toGroup(groupDto: GroupDto): IGroup {
+  public static toGroup(groupDto: GroupDto): Group {
     return {
       id: groupDto.id,
       name: groupDto.name,
@@ -27,8 +22,15 @@ export class GroupMapper {
     };
   }
 
+  public static preProcess({ bio, name }: INewGroup): INewGroup {
+    return {
+      bio: bio.trim(),
+      name: name.trim(),
+    };
+  }
+
   // https://stackoverflow.com/a/11040508
-  public static isProperty(property: string) {
+  public static isProperty(property: string): boolean {
     const a = GroupMapper.toGroup({} as GroupDto);
     return !!a.hasOwnProperty(property);
   }

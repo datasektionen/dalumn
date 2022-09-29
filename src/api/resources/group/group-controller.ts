@@ -1,8 +1,8 @@
 import { NotImplementedError } from '@/common';
-import { GetGroupService } from '@/service';
+import { CreateGroupService, GetGroupService } from '@/service';
 import { Group } from '@prisma/client';
 import { Request, Response, Router } from 'express';
-import { endpoint, getContext, okResponse, paginatedResponse } from '../../utils';
+import { createdResponse, endpoint, getContext, okResponse, paginatedResponse } from '../../utils';
 import { getPaginationOptions } from '../../utils/pagination-helper';
 import { GroupMapper } from './group-mapper';
 
@@ -26,9 +26,30 @@ export class GroupController {
      *       401: *unauthorizedResponse
      *       404: *notFoundResponse
      *     tags:
-     *       - Group
+     *       - Groups
      */
     router.get('/groups/:id', endpoint(this.get));
+
+    /**
+     * @openapi
+     * /groups:
+     *   post:
+     *     summary: Create a group
+     *     operationId: createGroup
+     *     requestBody:
+     *       required: true
+     *       content: *groupContent
+     *     responses:
+     *       201:
+     *         description: The request was successful.
+     *         content: *idObject
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *       409: *conflictResponse
+     *     tags:
+     *       - Groups
+     */
+    router.post('/groups', endpoint(this.create));
 
     /**
      * @openapi
@@ -47,7 +68,7 @@ export class GroupController {
      *       400: *badRequestResponse
      *       401: *unauthorizedResponse
      *     tags:
-     *       - Group
+     *       - Groups
      */
     router.get('/groups', endpoint(this.getMany));
 
@@ -73,7 +94,7 @@ export class GroupController {
      *     responses:
      *       501: *notImplementedResponse
      *     tags:
-     *       - Group
+     *       - Groups
      */
     router.post('/groups/search', endpoint(this.search));
 
@@ -96,6 +117,16 @@ export class GroupController {
     const data = await service.getById(id);
     const dto = GroupMapper.toGroupDto(data);
     return okResponse(res, dto);
+  };
+
+  private create = async (req: Request, res: Response) => {
+    const payload = req.body;
+    const service = new CreateGroupService(getContext());
+
+    const input = GroupMapper.preProcess(payload);
+    const data = await service.create(input);
+
+    return createdResponse(res, data);
   };
 
   private search = async (req: Request, res: Response) => {

@@ -8,3 +8,5 @@ TODO:
 
 - husky git hooks
 - logging
+- transactions
+- finnish context

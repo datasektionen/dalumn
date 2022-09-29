@@ -30,6 +30,12 @@ export class GroupRepository {
     });
   };
 
+  public findByName = async (name: string) => {
+    return catchErrors(async () => {
+      return await prisma.group.findUnique({ where: { name } });
+    });
+  };
+
   public create = async (data: Prisma.GroupCreateInput) => {
     return catchErrors(async () => {
       return await prisma.group.create({ data });

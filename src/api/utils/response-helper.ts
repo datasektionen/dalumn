@@ -5,6 +5,10 @@ export const okResponse = (res: Response, data?: any) => {
   res.status(200).json(data);
 };
 
+export const createdResponse = (res: Response, resource: { id: string }) => {
+  res.status(201).json({ id: resource.id });
+};
+
 export function paginatedResponse<T>(
   res: Response,
   path: string,
