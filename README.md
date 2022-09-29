@@ -1,7 +1,9 @@
-# Migrations
+# dalumn
 
-## Create a migration
+Monorepo for dAlumn
 
-1. Edit [schema.prisma](src/data/prisma/schema.prisma)
-2. Run `yarn db-migration-create <name>`
-   For example: `yarn db-migration-create add_groups`
+Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md)
+
+TODO:
+
+- husky git hooks
