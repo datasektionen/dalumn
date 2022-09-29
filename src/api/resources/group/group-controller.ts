@@ -71,11 +71,7 @@ export class GroupController {
      *       - *takeQueryParam
      *       - *orderByQueryParam
      *     responses:
-     *       200:
-     *         description: The request was successful.
-     *         content: *groupsContent
-     *       400: *badRequestResponse
-     *       401: *unauthorizedResponse
+     *       501: *notImplementedResponse
      *     tags:
      *       - Group
      */
@@ -98,7 +94,8 @@ export class GroupController {
     const service = new GetGroupService(getContext());
 
     const data = await service.getById(id);
-    return okResponse(res, data);
+    const dto = GroupMapper.toGroupDto(data);
+    return okResponse(res, dto);
   };
 
   private search = async (req: Request, res: Response) => {

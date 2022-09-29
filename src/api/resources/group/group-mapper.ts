@@ -1,5 +1,4 @@
-import { BadRequestError } from '@/common';
-import { Group } from '@prisma/client';
+import { GroupDto, IGroup } from '@/types';
 
 interface Test {
   a: string;
@@ -8,7 +7,7 @@ interface Test {
 export class GroupMapper {
   // TODO
 
-  public static toGroupDto(group: any): Group {
+  public static toGroupDto(group: IGroup): GroupDto {
     return {
       id: group.id,
       name: group.name,
@@ -18,7 +17,7 @@ export class GroupMapper {
     };
   }
 
-  public static toGroup(groupDto: any): Group {
+  public static toGroup(groupDto: GroupDto): IGroup {
     return {
       id: groupDto.id,
       name: groupDto.name,
@@ -30,7 +29,7 @@ export class GroupMapper {
 
   // https://stackoverflow.com/a/11040508
   public static isProperty(property: string) {
-    const a = GroupMapper.toGroup({});
+    const a = GroupMapper.toGroup({} as GroupDto);
     return !!a.hasOwnProperty(property);
   }
 }

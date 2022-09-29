@@ -238,24 +238,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request was successful.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Group"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was invalid and could/would not be processed."
-          },
-          "401": {
-            "description": "The request was unauthorized."
+          "501": {
+            "description": "The endpoint has no implementation yet."
           }
         },
         "tags": [

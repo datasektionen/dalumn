@@ -1,0 +1,4 @@
+x-template: &createdAtProperty
+  type: string
+  format: date-time
+  readOnly: true
