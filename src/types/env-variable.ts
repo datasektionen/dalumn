@@ -1,1 +1,11 @@
-export type EnvVariable = 'NODE_ENV' | 'FRONTEND_URL' | 'PORT' | 'API_ROOT';
+export type EnvVariable =
+  | 'NODE_ENV'
+  | 'FRONTEND_URL'
+  | 'PORT'
+  | 'API_ROOT'
+  | 'AWS_REGION'
+  | 'AWS_ACCESS_KEY_ID'
+  | 'AWS_SECRET_ACCESS_KEY'
+  | 'SEND_EMAILS'
+  | 'SENDER_EMAIL_ADDRESS'
+  | 'REPLY_TO_EMAIL_ADDRESS';

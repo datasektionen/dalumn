@@ -6,7 +6,7 @@ const main = async () => {
   if (process.argv.includes('--force')) {
     copyFiles(copy);
   } else {
-    copyFiles(copyFiles(copyNoReplace));
+    copyFiles(copyNoReplace);
   }
 
   function copyFiles(fn) {
