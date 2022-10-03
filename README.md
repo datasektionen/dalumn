@@ -6,7 +6,7 @@ Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md)
 
 TODO:
 
-- husky git hooks
 - logging
 - transactions
-- finnish context
+- finish context
+- pagination tests
