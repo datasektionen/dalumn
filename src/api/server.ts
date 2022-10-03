@@ -12,7 +12,7 @@ import { COOKIE_MAX_AGE_MS, COOKIE_NAME } from './constants';
 import { contextMiddleware, setContextMiddleware } from './middleware/context-middlware';
 import { errorMiddleware } from './middleware/error-middleware';
 import OpenApiDocument from './openapi.json';
-import { AuthController, GroupController } from './resources';
+import { AuthController, GroupController, UserController } from './resources';
 
 export class DalumnServer {
   private port: number;
@@ -113,6 +113,7 @@ export class DalumnServer {
     console.log('Setting up routes');
     this.express.use(this.root, new AuthController(passport).routes);
     this.express.use(this.root, new GroupController().routes);
+    this.express.use(this.root, new UserController().routes);
   }
 
   private setupErrorHandler() {

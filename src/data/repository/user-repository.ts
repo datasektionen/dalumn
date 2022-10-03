@@ -12,6 +12,22 @@ export class UserRepository {
     });
   };
 
+  public verify = async (ids: string[]): Promise<number> => {
+    return catchErrors(async () => {
+      const result = await prisma.user.updateMany({
+        data: {
+          verified: true,
+        },
+        where: {
+          OR: ids.map((id) => ({ id })),
+          verified: false, // Only update unverified users
+        },
+      });
+
+      return result.count;
+    });
+  };
+
   public create = async (data: Prisma.UserCreateInput) => {
     return catchErrors(async () => {
       return await prisma.user.create({

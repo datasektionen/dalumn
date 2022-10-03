@@ -1,0 +1,7 @@
+x-template: &countObject
+  application/json:
+    schema:
+      type: object
+      properties:
+        count:
+          type: integer
