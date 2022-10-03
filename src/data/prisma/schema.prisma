@@ -12,10 +12,13 @@ datasource db {
 
 model User {
   id String @id @default(uuid())
+  googleId String @unique
+  image String
   name String
   email String @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  verified Boolean @default(false)
 }
 
 model Group {

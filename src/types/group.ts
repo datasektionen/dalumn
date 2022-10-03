@@ -1,8 +1,9 @@
 import { Group } from '@prisma/client';
 
-export type INewGroup = Omit<Group, 'id' | 'createdAt' | 'updatedAt'>;
-export type IUpdateGroup = Omit<Group, 'id' | 'createdAt' | 'updatedAt'>;
-export type IPartialGroup = Pick<Group, 'id'> & Partial<Group>;
+export type IGroup = Group;
+export type INewGroup = Omit<IGroup, 'id' | 'createdAt' | 'updatedAt'>;
+export type IUpdateGroup = Omit<IGroup, 'id' | 'createdAt' | 'updatedAt'>;
+export type IPartialGroup = Pick<IGroup, 'id'> & Partial<IGroup>;
 
 /**
  * @openapi

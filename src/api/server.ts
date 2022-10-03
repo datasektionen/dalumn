@@ -1,9 +1,14 @@
-import { getEnvVariable, isDevelopment } from '@/utils';
+import { uuid } from '@/common';
+import { getEnvVariable, isDevelopment, isProduction } from '@/utils';
+import connectPgSimple, { PGStore } from 'connect-pg-simple';
 import cors from 'cors';
 import express, { Application } from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
+import session from 'express-session';
 import { Server } from 'http';
+import passport from 'passport';
 import swaggerUi from 'swagger-ui-express';
+import { COOKIE_MAX_AGE_MS, COOKIE_NAME } from './constants';
 import { contextMiddleware, setContextMiddleware } from './middleware/context-middlware';
 import { errorMiddleware } from './middleware/error-middleware';
 import OpenApiDocument from './openapi.json';
@@ -15,11 +20,13 @@ export class DalumnServer {
   private server?: Server;
   private ready?: boolean;
   private root: string;
+  private pgSession: typeof PGStore;
 
   constructor(port?: number) {
     this.port = port ?? 3000;
     this.root = getEnvVariable('API_ROOT', '/');
     this.express = express();
+    this.pgSession = connectPgSimple(session);
   }
 
   public start() {
@@ -68,11 +75,43 @@ export class DalumnServer {
         },
       })
     );
+
+    this.configSessions();
+  }
+
+  private configSessions() {
+    this.express.use(
+      session({
+        secret: getEnvVariable('SESSION_SECRET'),
+        cookie: {
+          secure: isProduction(),
+          httpOnly: false,
+          sameSite: 'strict',
+          domain: isProduction() ? 'dalumn.se' : 'localhost',
+          maxAge: COOKIE_MAX_AGE_MS,
+        },
+        genid: uuid,
+        name: COOKIE_NAME,
+        resave: true,
+        saveUninitialized: false,
+        rolling: true,
+        store: new this.pgSession({
+          createTableIfMissing: true,
+          tableName: 'sessions',
+          conString: getEnvVariable('DATABASE_URL'),
+          errorLog: (message: string) => console.log(message),
+        }),
+      })
+    );
+
+    this.express.use(passport.initialize());
+    this.express.use(passport.session());
+    // Additional passport config in auth-controller.ts
   }
 
   private setupRoutes() {
     console.log('Setting up routes');
-    this.express.use(this.root, new AuthController().routes);
+    this.express.use(this.root, new AuthController(passport).routes);
     this.express.use(this.root, new GroupController().routes);
   }
 

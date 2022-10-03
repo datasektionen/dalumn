@@ -15,25 +15,20 @@
     },
     {
       "url": "https://api.dalumn.se",
-      "description": "Etimo server"
+      "description": "dAlumn server"
     }
   ],
   "components": {
     "securitySchemes": {
-      "jwtCookie": {
+      "cookieAuth": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "ea-jwt"
+        "name": "dalumn.sessionid"
       },
-      "refreshTokenCookie": {
+      "ApiKeyAuth": {
         "type": "apiKey",
-        "in": "cookie",
-        "name": "ea-rt"
-      },
-      "ApiKeyParameter": {
-        "type": "apiKey",
-        "in": "query",
-        "name": "apiKey"
+        "in": "header",
+        "name": "X-API-Key"
       }
     },
     "schemas": {
@@ -71,25 +66,155 @@
           "name",
           "bio"
         ]
+      },
+      "User": {
+        "title": "User",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the user",
+            "example": "Axel Elmarsson"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "image": {
+            "type": "string",
+            "description": "URL to user's image"
+          },
+          "googleId": {
+            "type": "string",
+            "description": "User's Google account id",
+            "readOnly": true
+          },
+          "verified": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "bio"
+        ]
       }
     }
   },
   "paths": {
-    "/auth/login/{provider}": {
+    "/auth/logout": {
       "get": {
-        "summary": "Start a login request",
+        "summary": "Logout",
+        "operationId": "authLogout",
+        "security": [],
         "responses": {
-          "301": {
-            "description": "Redirection to OAuth2 service.",
+          "200": {
+            "description": "Logout success.",
             "headers": {
-              "Location": {
-                "description": "URI to OAuth2 token endpoint.",
+              "Set-Cookie": {
                 "schema": {
                   "type": "string",
-                  "format": "uri"
+                  "example": "dalumn.sessionid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login/{provider}": {
+      "get": {
+        "summary": "Start a login request",
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "description": "The OAuth provider to use for login.",
+            "example": "google",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "301": {
+            "description": "Redirection to OAuth2 service."
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/callback/{provider}": {
+      "get": {
+        "summary": "Callback URL for OAuth2 code flow",
+        "operationId": "authCallback",
+        "security": [],
+        "x-allow-unknown-query-parameters": true,
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "description": "The OAuth provider to use for login.",
+            "example": "google",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authentication success."
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/success/{provider}": {
+      "get": {
+        "summary": "Authorization succeeded.",
+        "operationId": "authSuccess",
+        "security": [],
+        "x-allow-unknown-query-parameters": true,
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "description": "The OAuth provider to use for login.",
+            "example": "google",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authentication success."
           }
         },
         "tags": [
@@ -101,6 +226,11 @@
       "get": {
         "summary": "Get a single group",
         "operationId": "getGroup",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -140,6 +270,11 @@
       "put": {
         "summary": "Update a group",
         "operationId": "updateGroups",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -184,6 +319,11 @@
       "get": {
         "summary": "Get a list of groups",
         "operationId": "getGroups",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "skip",
@@ -242,6 +382,11 @@
       "post": {
         "summary": "Create a group",
         "operationId": "createGroup",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -289,6 +434,11 @@
       "post": {
         "summary": "Search for a group",
         "operationId": "searchGroups",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

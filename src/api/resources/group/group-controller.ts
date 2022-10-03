@@ -1,8 +1,15 @@
 import { NotImplementedError } from '@/common';
 import { CreateGroupService, GetGroupService, UpdateGroupService } from '@/service';
-import { Group } from '@prisma/client';
+import { IGroup } from '@/types';
 import { Request, Response, Router } from 'express';
-import { createdResponse, endpoint, getContext, noContentResponse, okResponse, paginatedResponse } from '../../utils';
+import {
+  createdResponse,
+  getContext,
+  noContentResponse,
+  okResponse,
+  paginatedResponse,
+  protectedEndpoint,
+} from '../../utils';
 import { getPaginationOptions } from '../../utils/pagination-helper';
 import { GroupMapper } from './group-mapper';
 
@@ -16,6 +23,8 @@ export class GroupController {
      *   get:
      *     summary: Get a single group
      *     operationId: getGroup
+     *     security:
+     *       - cookieAuth: []
      *     parameters:
      *       - *idPathParam
      *     responses:
@@ -28,7 +37,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.get('/groups/:id', endpoint(this.get));
+    router.get('/groups/:id', protectedEndpoint(this.get));
 
     /**
      * @openapi
@@ -36,6 +45,8 @@ export class GroupController {
      *   get:
      *     summary: Get a list of groups
      *     operationId: getGroups
+     *     security:
+     *       - cookieAuth: []
      *     parameters:
      *       - *skipQueryParam
      *       - *takeQueryParam
@@ -49,7 +60,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.get('/groups', endpoint(this.getMany));
+    router.get('/groups', protectedEndpoint(this.getMany));
 
     /**
      * @openapi
@@ -57,6 +68,8 @@ export class GroupController {
      *   post:
      *     summary: Create a group
      *     operationId: createGroup
+     *     security:
+     *       - cookieAuth: []
      *     requestBody:
      *       required: true
      *       content: *groupContent
@@ -70,7 +83,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.post('/groups', endpoint(this.create));
+    router.post('/groups', protectedEndpoint(this.create));
 
     /**
      * @openapi
@@ -78,6 +91,8 @@ export class GroupController {
      *   put:
      *     summary: Update a group
      *     operationId: updateGroups
+     *     security:
+     *       - cookieAuth: []
      *     parameters:
      *       - *idPathParam
      *     requestBody:
@@ -91,7 +106,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.put('/groups/:id', endpoint(this.update));
+    router.put('/groups/:id', protectedEndpoint(this.update));
 
     /**
      * @openapi
@@ -99,6 +114,8 @@ export class GroupController {
      *   post:
      *     summary: Search for a group
      *     operationId: searchGroups
+     *     security:
+     *       - cookieAuth: []
      *     requestBody:
      *       required: true
      *       content:
@@ -117,18 +134,18 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.post('/groups/search', endpoint(this.search));
+    router.post('/groups/search', protectedEndpoint(this.search));
 
     return router;
   }
 
   private getMany = async (req: Request, res: Response) => {
-    const pagination = getPaginationOptions<Group>(req, GroupMapper.isProperty);
+    const pagination = getPaginationOptions<IGroup>(req, GroupMapper.isProperty);
 
     const service = new GetGroupService(getContext());
     const data = await service.getMany(pagination);
 
-    return paginatedResponse<Group>(res, '/groups', data, GroupMapper.toGroupDto);
+    return paginatedResponse<IGroup>(res, '/groups', data, GroupMapper.toGroupDto);
   };
 
   private get = async (req: Request, res: Response) => {

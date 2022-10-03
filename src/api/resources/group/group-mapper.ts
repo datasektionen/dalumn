@@ -1,8 +1,7 @@
-import { GroupDto, INewGroup, IUpdateGroup } from '@/types';
-import { Group } from '@prisma/client';
+import { GroupDto, IGroup, INewGroup, IUpdateGroup } from '@/types';
 
 export class GroupMapper {
-  public static toGroupDto(group: Group): GroupDto {
+  public static toGroupDto(group: IGroup): GroupDto {
     return {
       id: group.id,
       name: group.name,
@@ -12,7 +11,7 @@ export class GroupMapper {
     };
   }
 
-  public static toGroup(groupDto: GroupDto): Group {
+  public static toGroup(groupDto: GroupDto): IGroup {
     return {
       id: groupDto.id,
       name: groupDto.name,

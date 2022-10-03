@@ -1,7 +1,7 @@
-import { uuid } from '@/common';
-import { GroupRepository } from '@/data';
+import { UnauthorizedError, uuid } from '@/common';
+import { GroupRepository, UserRepository } from '@/data';
 import { IContext } from '@/service';
-import { IEmailService } from '@/types';
+import { IEmailService, IUser } from '@/types';
 import { EmailServiceFactory } from '@/utils';
 import { Request, Response } from 'express';
 
@@ -17,6 +17,23 @@ export class Context implements IContext {
   public get repositories(): IContext['repositories'] {
     return {
       group: new GroupRepository(),
+      user: new UserRepository(),
     };
+  }
+
+  public get userId() {
+    const userId = (this.req.user as IUser)?.id;
+    if (!userId) throw new UnauthorizedError();
+
+    return userId;
+  }
+
+  public get userVerified() {
+    return (this.req.user as IUser)?.verified;
+  }
+
+  public get userPermissions() {
+    // TODO
+    return [];
   }
 }

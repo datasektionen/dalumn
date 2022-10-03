@@ -1,0 +1,34 @@
+import { PaginationOptions } from '@/types';
+import { Prisma, User } from '@prisma/client';
+import prisma from '../prisma/client';
+import { catchErrors } from '../utils';
+
+export class UserRepository {
+  public count = async ({ where }: Pick<PaginationOptions<User>, 'where'>) => {
+    return catchErrors(async () => {
+      // Important to only pass "where".
+      // TODO: Make this generic/abstract this someway
+      return await prisma.user.count({ where });
+    });
+  };
+
+  public create = async (data: Prisma.UserCreateInput) => {
+    return catchErrors(async () => {
+      return await prisma.user.create({
+        data,
+      });
+    });
+  };
+
+  public findWithGoogleId = async (googleId: string) => {
+    return catchErrors(async () => {
+      return await prisma.user.findUnique({ where: { googleId } });
+    });
+  };
+
+  public findById = async (id: string) => {
+    return catchErrors(async () => {
+      return await prisma.user.findUnique({ where: { id } });
+    });
+  };
+}

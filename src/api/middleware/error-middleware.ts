@@ -2,13 +2,18 @@ import { NextFunction, Request, Response } from 'express';
 
 export const errorMiddleware = () => {
   return (error: Error, _req: Request, res: Response, next: NextFunction) => {
-    console.log(error);
     switch (error.name) {
       // TODO
 
       case 'Bad Request': // express-open-api-validator
       case 'BadRequestError':
         return res.status(400).json({ error: error.message });
+
+      case 'UnauthorizedError':
+        return res.status(401).json({ error: error.message });
+
+      case 'ForbiddenError':
+        return res.status(403).json({ error: error.message });
 
       case 'Not Found': // express-open-api-validator
         return res.status(404).json({ error: 'Not Found' });

@@ -1,4 +1,4 @@
-import { Group, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const data: Prisma.GroupCreateInput[] = [
@@ -14,7 +14,6 @@ const data: Prisma.GroupCreateInput[] = [
 
 async function main() {
   const a = await prisma.group.createMany({ data });
-  console.log(a);
 }
 
 main()

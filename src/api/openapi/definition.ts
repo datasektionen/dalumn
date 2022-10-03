@@ -1,4 +1,5 @@
 import swaggerJSDoc from 'swagger-jsdoc';
+import { COOKIE_NAME } from '../constants';
 
 export const definition: swaggerJSDoc.OAS3Definition = {
   openapi: '3.0.0',
@@ -17,25 +18,20 @@ export const definition: swaggerJSDoc.OAS3Definition = {
     },
     {
       url: 'https://api.dalumn.se',
-      description: 'Etimo server',
+      description: 'dAlumn server',
     },
   ],
   components: {
     securitySchemes: {
-      jwtCookie: {
+      cookieAuth: {
         type: 'apiKey',
         in: 'cookie',
-        name: 'ea-jwt',
+        name: COOKIE_NAME,
       },
-      refreshTokenCookie: {
+      ApiKeyAuth: {
         type: 'apiKey',
-        in: 'cookie',
-        name: 'ea-rt',
-      },
-      ApiKeyParameter: {
-        type: 'apiKey',
-        in: 'query',
-        name: 'apiKey',
+        in: 'header',
+        name: 'X-API-Key',
       },
     },
   },

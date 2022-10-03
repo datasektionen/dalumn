@@ -1,0 +1,8 @@
+x-template: &providerParam
+  name: provider
+  in: path
+  description: The OAuth provider to use for login.
+  example: google
+  required: true
+  schema:
+    type: string

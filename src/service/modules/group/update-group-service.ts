@@ -1,7 +1,6 @@
 import { ConflictError } from '@/common';
 import { IContext } from '@/service/context';
-import { IUpdateGroup } from '@/types';
-import { Group } from '@prisma/client';
+import { IGroup, IUpdateGroup } from '@/types';
 
 export class UpdateGroupService {
   private repos: IContext['repositories'];
@@ -10,7 +9,7 @@ export class UpdateGroupService {
     this.repos = context.repositories;
   }
 
-  public async update(id: string, data: IUpdateGroup): Promise<Group> {
+  public async update(id: string, data: IUpdateGroup): Promise<IGroup> {
     const matching = await this.repos.group.findByName(data.name);
     if (!!matching && matching.id !== id) throw new ConflictError('Group with that name already exists.');
 
