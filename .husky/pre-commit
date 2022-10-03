@@ -13,7 +13,6 @@ title() {
   echo "$hash_str"
 }
 
-
 title "OpenAPI"
 yarn generate-openapi
 

@@ -24,6 +24,8 @@
     "db-migration-create": "npx prisma migrate dev --name"
   },
   "devDependencies": {
+    "@commitlint/cli": "^17.1.2",
+    "@commitlint/config-conventional": "^17.1.0",
     "@tsconfig/node16": "^1.0.3",
     "@types/connect-pg-simple": "^7.0.0",
     "@types/cors": "^2.8.12",
