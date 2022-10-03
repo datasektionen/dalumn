@@ -33,6 +33,7 @@ export class GroupController {
      *         content: *groupContent
      *       400: *badRequestResponse
      *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
      *       404: *notFoundResponse
      *     tags:
      *       - Groups
@@ -56,6 +57,7 @@ export class GroupController {
      *         description: The request was successful.
      *         content: *groupsContent
      *       400: *badRequestResponse
+     *       403: *forbiddenResponse
      *       401: *unauthorizedResponse
      *     tags:
      *       - Groups
@@ -79,6 +81,7 @@ export class GroupController {
      *         content: *idObject
      *       400: *badRequestResponse
      *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
      *       409: *conflictResponse
      *     tags:
      *       - Groups
@@ -102,6 +105,7 @@ export class GroupController {
      *       204: *noContentResponse
      *       400: *badRequestResponse
      *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
      *       409: *conflictResponse
      *     tags:
      *       - Groups
