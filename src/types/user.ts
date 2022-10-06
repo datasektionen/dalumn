@@ -1,8 +1,8 @@
 import { User } from '@prisma/client';
 
 export type IUser = User;
-export type INewUser = Omit<IUser, 'id' | 'createdAt' | 'updatedAt'>;
-export type IUpdateUser = Omit<IUser, 'id' | 'createdAt' | 'updatedAt'>;
+export type INewUser = Omit<IUser, 'id' | 'createdAt' | 'updatedAt' | 'verified' | 'banned'>;
+export type IUpdateUser = Omit<IUser, 'id' | 'createdAt' | 'updatedAt' | 'verified' | 'banned'>;
 export type IPartialUser = Pick<IUser, 'id'> & Partial<IUser>;
 
 /**
@@ -32,6 +32,9 @@ export type IPartialUser = Pick<IUser, 'id'> & Partial<IUser>;
  *         verified:
  *           type: boolean
  *           readOnly: true
+ *         banned:
+ *           type: boolean
+ *           readOnly: true
  *         createdAt:
  *           *createdAtProperty
  *         updatedAt:
@@ -49,4 +52,5 @@ export interface UserDto {
   updatedAt: Date;
   createdAt: Date;
   verified: boolean;
+  banned: boolean;
 }

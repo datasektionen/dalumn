@@ -29,7 +29,11 @@ export class Context implements IContext {
   }
 
   public get userVerified() {
-    return (this.req.user as IUser)?.verified;
+    return !!(this.req.user as IUser)?.verified;
+  }
+
+  public get userBanned() {
+    return !!(this.req.user as IUser)?.banned;
   }
 
   public get userPermissions() {

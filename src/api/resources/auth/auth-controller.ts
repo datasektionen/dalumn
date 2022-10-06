@@ -32,7 +32,7 @@ export class AuthController {
               googleId: profile.id,
               image: profile.picture,
               name: profile.displayName,
-              verified: false,
+              // verified and banned is automatically set to false by prisma
             });
             return done(null, user);
           } catch (err) {

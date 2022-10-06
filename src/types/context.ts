@@ -5,5 +5,6 @@ export type IRequestContext = {
   messenger: IEmailService;
   userId: string;
   userVerified: boolean;
+  userBanned: boolean;
   userPermissions: string[];
 };

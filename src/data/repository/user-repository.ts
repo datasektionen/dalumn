@@ -28,6 +28,22 @@ export class UserRepository {
     });
   };
 
+  public setBanned = async (ids: string[], state: boolean): Promise<number> => {
+    return catchErrors(async () => {
+      const result = await prisma.user.updateMany({
+        data: {
+          banned: state,
+        },
+        where: {
+          OR: ids.map((id) => ({ id })),
+          banned: !state, // Only update !state users
+        },
+      });
+
+      return result.count;
+    });
+  };
+
   public create = async (data: Prisma.UserCreateInput) => {
     return catchErrors(async () => {
       return await prisma.user.create({
