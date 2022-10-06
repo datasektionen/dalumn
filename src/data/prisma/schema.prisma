@@ -11,21 +11,33 @@ datasource db {
 }
 
 model User {
-  id String @id @default(uuid())
-  googleId String @unique
-  image String
-  name String
-  email String @unique
+  id        String   @id @default(uuid())
+  googleId  String   @unique
+  image     String
+  name      String
+  email     String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  verified Boolean @default(false)
-  banned Boolean @default(false)
+  verified  Boolean  @default(false)
+  banned    Boolean  @default(false)
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    String
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String   @default("")
+  permissions String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  User        User[]
 }
 
 model Group {
-  id String @id @default(uuid())
-  name String @unique
-  bio String
+  id        String   @id @default(uuid())
+  name      String   @unique
+  bio       String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
