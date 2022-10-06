@@ -5,10 +5,13 @@ export const errorMiddleware = () => {
     switch (error.name) {
       // TODO
 
+      case 'TokenError': // passport
       case 'Bad Request': // express-open-api-validator
       case 'BadRequestError':
         return res.status(400).json({ error: error.message });
 
+      case 'Unauthorized': // express-open-api-validator
+        return res.status(401).json({ error: 'Unauthorized' });
       case 'UnauthorizedError':
         return res.status(401).json({ error: error.message });
 

@@ -69,7 +69,8 @@ export class DalumnServer {
     this.express.use(
       OpenApiValidator.middleware({
         apiSpec: OpenApiDocument as any,
-        validateApiSpec: true,
+        validateSecurity: false, // We validate security ourselves
+        validateApiSpec: true, // TODO: Use patched package that doesn't print errors
         validateRequests: {
           removeAdditional: 'failing',
         },
