@@ -16,7 +16,7 @@ export class UserController {
      *       - cookieAuth: []
      *     requestBody:
      *       required: true
-     *       content: *verifyUsersContent
+     *       content: *idListObject
      *     responses:
      *       200:
      *         description: The request was successful.
