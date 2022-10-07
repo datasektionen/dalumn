@@ -1,5 +1,5 @@
 import { UnauthorizedError, uuid } from '@/common';
-import { GroupRepository, UserRepository } from '@/data';
+import { GroupRepository, RoleRepository, UserRepository } from '@/data';
 import { IContext } from '@/service';
 import { IEmailService, IUser } from '@/types';
 import { EmailServiceFactory } from '@/utils';
@@ -18,6 +18,7 @@ export class Context implements IContext {
     return {
       group: new GroupRepository(),
       user: new UserRepository(),
+      role: new RoleRepository(),
     };
   }
 
