@@ -1,5 +1,4 @@
 import { IContext } from '@/service/context';
-import { User } from '@prisma/client';
 
 export class GetUserService {
   private repos: IContext['repositories'];
@@ -8,7 +7,7 @@ export class GetUserService {
     this.repos = context.repositories;
   }
 
-  public async findById(id: string): Promise<User | null> {
+  public async findById(id: string) {
     return await this.repos.user.findById(id);
   }
 }

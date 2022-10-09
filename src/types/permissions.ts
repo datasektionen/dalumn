@@ -1,4 +1,4 @@
-export enum PERMISSION_KEYS {
+export enum PermissionsEnum {
   UserVerify = 'user.verify',
   UserBan = 'user.ban',
   UserRevokeBan = 'user.revoke_ban',
@@ -12,10 +12,11 @@ export enum PERMISSION_KEYS {
   GroupHandleMembershipRequests = 'group.handle_membership_requests',
   GroupManageAdmins = 'group.manage_admins',
   RoleCreate = 'roles.create',
-  RoleRead = 'roles.read',
   RoleUpdate = 'roles.update',
   RoleDelete = 'roles.delete',
 }
 
-// TODO: Get values of PERMISSIONKEYS
-export const PERMISSIONS = Object.values(PERMISSION_KEYS);
+export type Permission = `${PermissionsEnum}`;
+export type Permissions = Permission[];
+
+export const ALL_PERMISSIONS = Object.values(PermissionsEnum);

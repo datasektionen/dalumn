@@ -18,6 +18,12 @@ export class RoleRepository {
     });
   };
 
+  public exists = async (id: string): Promise<boolean> => {
+    return catchErrors(async () => {
+      return !!(await prisma.role.findUnique({ where: { id } }));
+    });
+  };
+
   public find = async (options: PaginationOptions<Role>): Promise<Role[]> => {
     return catchErrors(async () => {
       return await prisma.role.findMany({ ...options, where: { ...options.where, permissions: undefined } });

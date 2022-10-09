@@ -1,0 +1,4 @@
+x-template: &roleContent
+  application/json:
+    schema:
+      $ref: '#/components/schemas/Role'

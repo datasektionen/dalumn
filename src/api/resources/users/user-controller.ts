@@ -1,5 +1,5 @@
-import { getContext, okResponse, protectedEndpoint } from '@/api/utils';
-import { BanUserService, VerifyUserService } from '@/service';
+import { getContext, noContentResponse, okResponse, protectedEndpoint } from '@/api/utils';
+import { BanUserService, UpdateUserService, VerifyUserService } from '@/service';
 import { Request, Response, Router } from 'express';
 
 export class UserController {
@@ -27,7 +27,7 @@ export class UserController {
      *     tags:
      *       - Users
      */
-    router.post('/users/verify', protectedEndpoint(this.verify)); // TODO: Admin auth
+    router.post('/users/verify', protectedEndpoint(this.verify, 'user.verify'));
 
     /**
      * @openapi
@@ -50,7 +50,7 @@ export class UserController {
      *     tags:
      *       - Users
      */
-    router.post('/users/ban', protectedEndpoint(this.ban)); // TODO: Admin auth
+    router.post('/users/ban', protectedEndpoint(this.ban, 'user.ban'));
 
     /**
      * @openapi
@@ -73,7 +73,50 @@ export class UserController {
      *     tags:
      *       - Users
      */
-    router.post('/users/unban', protectedEndpoint(this.unban)); // TODO: Admin auth
+    router.post('/users/unban', protectedEndpoint(this.unban, 'user.ban'));
+
+    /**
+     * @openapi
+     * /users/set-role/{userId}/{roleId}:
+     *   put:
+     *     summary: Set role of a user
+     *     operationId: setRoleUsers
+     *     security:
+     *       - cookieAuth: []
+     *     parameters:
+     *       - *userIdPathParam
+     *       - *roleIdPathParam
+     *     responses:
+     *       204: *noContentResponse
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
+     *       404: *notFoundResponse
+     *     tags:
+     *       - Users
+     */
+    router.put('/users/set-role/:userId/:roleId', protectedEndpoint(this.setRole, 'user.manage_roles'));
+
+    /**
+     * @openapi
+     * /users/clear-role/{id}:
+     *   delete:
+     *     summary: Clears the role of a user
+     *     operationId: clearRoleUsers
+     *     security:
+     *       - cookieAuth: []
+     *     parameters:
+     *       - *idPathParam
+     *     responses:
+     *       204: *noContentResponse
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
+     *       404: *notFoundResponse
+     *     tags:
+     *       - Users
+     */
+    router.delete('/users/clear-role/:id', protectedEndpoint(this.clearRole, 'user.manage_roles'));
 
     return router;
   }
@@ -100,5 +143,19 @@ export class UserController {
     const updated = await service.unban(ids);
 
     return okResponse(res, { count: updated });
+  };
+
+  private setRole = async (req: Request, res: Response) => {
+    const { userId, roleId } = req.params;
+    const service = new UpdateUserService(getContext());
+    await service.setRole(userId, roleId);
+    return noContentResponse(res);
+  };
+
+  private clearRole = async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const service = new UpdateUserService(getContext());
+    await service.clearRole(id);
+    return noContentResponse(res);
   };
 }

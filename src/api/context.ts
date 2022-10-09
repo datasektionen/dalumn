@@ -38,7 +38,7 @@ export class Context implements IContext {
   }
 
   public get userPermissions() {
-    // TODO
-    return [];
+    // This field in the cookie is set upon login. See auth-controller for details
+    return (this.req.user as any).permissions;
   }
 }

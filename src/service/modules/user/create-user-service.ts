@@ -13,7 +13,7 @@ export class CreateUserService {
     return await this.repos.user.create(data);
   }
 
-  public async findOrCreate(googleId: string, data: INewUser): Promise<User> {
+  public async findOrCreate(googleId: string, data: INewUser) {
     const exists = await this.repos.user.findWithGoogleId(googleId);
     if (exists) {
       return exists;

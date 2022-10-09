@@ -33,8 +33,9 @@ export class AuthController {
               image: profile.picture,
               name: profile.displayName,
               // verified and banned is automatically set to false by prisma
+              roleId: null,
             });
-            return done(null, user);
+            return done(null, { ...user, permissions: user.Role?.permissions ?? [] });
           } catch (err) {
             return done(err, null);
           }
@@ -50,7 +51,7 @@ export class AuthController {
       const service = new GetUserService(getContext());
       try {
         const user = await service.findById(id);
-        return done(null, user);
+        return done(null, { ...user, permissions: user?.Role?.permissions ?? [] });
       } catch (err) {
         return done(err, null);
       }
@@ -74,6 +75,7 @@ export class AuthController {
      *    tags:
      *      - Auth
      */
+    // TODO: Redirect to success if already logged in, use a middleware
     router.get('/auth/login/google', this.passport.authenticate('google', { scope: ['email', 'profile'] }));
     router.get('/auth/login/:provider', endpoint(this.login)); // Used to return a Bad Request
 
@@ -160,6 +162,8 @@ export class AuthController {
 
   private logout = async (req: Request, res: Response) => {
     res.clearCookie(COOKIE_NAME);
-    return okResponse(res);
+    req.session.destroy(() => {
+      okResponse(res);
+    });
   };
 }

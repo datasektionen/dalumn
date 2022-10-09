@@ -67,6 +67,45 @@
           "bio"
         ]
       },
+      "PartialRole": {
+        "title": "PartialRole",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the role",
+            "example": "Admin"
+          },
+          "permissions": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the role",
+            "example": "Can do most actions"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "Role": {
         "title": "Role",
         "type": "object",
@@ -84,6 +123,7 @@
           "permissions": {
             "type": "array",
             "uniqueItems": true,
+            "minItems": 1,
             "items": {
               "type": "string"
             }
@@ -600,7 +640,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Group"
+                    "$ref": "#/components/schemas/Role"
                   }
                 }
               }
@@ -614,6 +654,207 @@
           },
           "403": {
             "description": "The request was forbidden."
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      },
+      "post": {
+        "summary": "Create a role",
+        "operationId": "createRole",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request was successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "ID of the created resource."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          },
+          "409": {
+            "description": "The request resulted in a conflict."
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/roles/{id}": {
+      "put": {
+        "summary": "Update a role",
+        "operationId": "updateRole",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The request was successful."
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          },
+          "404": {
+            "description": "The requested resource could not be found."
+          },
+          "409": {
+            "description": "The request resulted in a conflict."
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      },
+      "patch": {
+        "summary": "Update a role (partially)",
+        "operationId": "updatePartiallyRole",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartialRole"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The request was successful."
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          },
+          "404": {
+            "description": "The requested resource could not be found."
+          },
+          "409": {
+            "description": "The request resulted in a conflict."
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      },
+      "delete": {
+        "summary": "Delete a role",
+        "operationId": "deleteRole",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The request was successful."
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          },
+          "404": {
+            "description": "The requested resource could not be found."
           }
         },
         "tags": [
@@ -789,10 +1030,61 @@
         ]
       }
     },
-    "/users/id/{id}/role": {
+    "/users/set-role/{userId}/{roleId}": {
       "put": {
-        "summary": "Set role",
+        "summary": "Set role of a user",
         "operationId": "setRoleUsers",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The request was successful."
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          },
+          "404": {
+            "description": "The requested resource could not be found."
+          }
+        },
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/clear-role/{id}": {
+      "delete": {
+        "summary": "Clears the role of a user",
+        "operationId": "clearRoleUsers",
         "security": [
           {
             "cookieAuth": []
@@ -810,20 +1102,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request was successful.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "count": {
-                      "type": "integer"
-                    }
-                  }
-                }
-              }
-            }
+          "204": {
+            "description": "The request was successful."
           },
           "400": {
             "description": "The request was invalid and could/would not be processed."
@@ -833,6 +1113,9 @@
           },
           "403": {
             "description": "The request was forbidden."
+          },
+          "404": {
+            "description": "The requested resource could not be found."
           }
         },
         "tags": [

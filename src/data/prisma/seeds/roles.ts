@@ -1,4 +1,4 @@
-import { PERMISSIONS, PERMISSION_KEYS } from '@/types';
+import { ALL_PERMISSIONS, PermissionsEnum } from '@/types';
 import { Prisma, PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
@@ -6,20 +6,16 @@ const data: Prisma.RoleCreateInput[] = [
   {
     name: 'Admin',
     description: 'Har alla rättigheter',
-    permissions: PERMISSIONS,
+    permissions: ALL_PERMISSIONS,
   },
   {
     name: 'Gruppskapare',
-    permissions: [PERMISSION_KEYS.GroupCreate],
-  },
-  {
-    name: 'Medlem',
-    permissions: [],
+    permissions: [PermissionsEnum.GroupCreate],
   },
 ];
 
 async function main() {
-  const a = await prisma.role.createMany({ data });
+  await prisma.role.createMany({ data });
 }
 
 main()

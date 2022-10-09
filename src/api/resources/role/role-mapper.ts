@@ -1,4 +1,4 @@
-import { INewRole, IRole, IUpdateRole, RoleDto } from '@/types';
+import { ALL_PERMISSIONS, INewRole, IPartialUpdateRole, IRole, IUpdateRole, PermissionsEnum, RoleDto } from '@/types';
 
 export class RoleMapper {
   public static toRoleDto(role: IRole): RoleDto {
@@ -25,9 +25,20 @@ export class RoleMapper {
 
   public static preProcess({ description, name, permissions }: INewRole | IUpdateRole): INewRole | IUpdateRole {
     return {
-      description: description.trim(),
-      name: name.trim(),
-      permissions: [...new Set(permissions)],
+      description: description?.trim(),
+      name: name?.trim(),
+      // Only keep legal permissions. Remove duplicates
+      permissions: [...new Set(permissions.filter((p) => ALL_PERMISSIONS.includes(p as PermissionsEnum)))],
+    };
+  }
+
+  public static partialPreProcess({ description, name, permissions }: IPartialUpdateRole): IPartialUpdateRole {
+    return {
+      name: name?.trim(),
+      description: description?.trim(),
+      permissions: permissions
+        ? [...new Set(permissions.filter((p) => ALL_PERMISSIONS.includes(p as PermissionsEnum)))]
+        : undefined,
     };
   }
 

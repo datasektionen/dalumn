@@ -48,19 +48,38 @@ export class UserRepository {
     return catchErrors(async () => {
       return await prisma.user.create({
         data,
+        include: { Role: true },
       });
     });
   };
 
   public findWithGoogleId = async (googleId: string) => {
     return catchErrors(async () => {
-      return await prisma.user.findUnique({ where: { googleId } });
+      return await prisma.user.findUnique({ where: { googleId }, include: { Role: true } });
+    });
+  };
+
+  public exists = async (id: string): Promise<boolean> => {
+    return catchErrors(async () => {
+      return !!(await prisma.user.findUnique({ where: { id } }));
     });
   };
 
   public findById = async (id: string) => {
     return catchErrors(async () => {
-      return await prisma.user.findUnique({ where: { id } });
+      return await prisma.user.findUnique({ where: { id }, include: { Role: true } });
+    });
+  };
+
+  public setRole = async (userId: string, roleId: string) => {
+    return catchErrors(async () => {
+      return await prisma.user.update({ where: { id: userId }, data: { Role: { connect: { id: roleId } } } });
+    });
+  };
+
+  public clearRole = async (userId: string) => {
+    return catchErrors(async () => {
+      return await prisma.user.update({ where: { id: userId }, data: { Role: { disconnect: true } } });
     });
   };
 }

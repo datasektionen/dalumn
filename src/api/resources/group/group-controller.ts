@@ -86,7 +86,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.post('/groups', protectedEndpoint(this.create));
+    router.post('/groups', protectedEndpoint(this.create, 'group.create'));
 
     /**
      * @openapi
@@ -110,7 +110,7 @@ export class GroupController {
      *     tags:
      *       - Groups
      */
-    router.put('/groups/:id', protectedEndpoint(this.update));
+    router.put('/groups/:id', protectedEndpoint(this.update, 'group.update'));
 
     /**
      * @openapi

@@ -1,4 +1,4 @@
-import { ConflictError, InternalServerError } from '@/common';
+import { ConflictError, InternalServerError, NotFoundError } from '@/common';
 
 export const catchErrors = async <T>(fn: () => Promise<T>) => {
   try {
@@ -14,7 +14,12 @@ const handleError = (error: any): Error => {
     // TODO: Check error codes
 
     case 'P2002': // Unique constraint failed on the {constraint}
-      return new ConflictError(error.message);
+      return new ConflictError(
+        error.meta ? `Entity with provided ${error.meta?.target[0]} already exists.` : undefined
+      );
+
+    case 'P2025': // An operation failed because it depends on one or more records that were required but not found. {cause}
+      return new NotFoundError(error.meta.cause ? error.meta.cause : undefined);
 
     default:
       return new InternalServerError(error.message);
