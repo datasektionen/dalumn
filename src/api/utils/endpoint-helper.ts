@@ -1,6 +1,7 @@
 import { ForbiddenError, UnauthorizedError } from '@/common';
 import { Permission } from '@/types';
 import { NextFunction, Request, Response } from 'express';
+import { hasPermission } from './authorization-helper';
 import { getContext } from './context-helper';
 
 export const endpoint = (endpointFn: (req: Request, res: Response) => Promise<any>) => {
@@ -31,9 +32,8 @@ export const protectedEndpoint = (
     // If requiredPermission is specified, check permissions
     if (requiredPermission) {
       const userPermissions = ctx.userPermissions;
-      // TODO: Test this
-      const hasPermission = userPermissions.includes(requiredPermission);
-      if (!hasPermission) {
+      const hasAccess = hasPermission(userPermissions, requiredPermission);
+      if (!hasAccess) {
         throw new ForbiddenError(`Unauthorized. You lack the required "${requiredPermission}" permission.`);
       }
     }
