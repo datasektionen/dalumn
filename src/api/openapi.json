@@ -593,6 +593,34 @@
         ]
       }
     },
+    "/roles/permissions": {
+      "get": {
+        "summary": "Get all permissions",
+        "operationId": "getPermissions",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request was successful."
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
     "/roles": {
       "get": {
         "summary": "Get a list of roles",

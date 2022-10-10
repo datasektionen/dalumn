@@ -1,6 +1,12 @@
 import { getContext, noContentResponse, okResponse, paginatedResponse, protectedEndpoint } from '@/api/utils';
 import { getPaginationOptions } from '@/api/utils/pagination-helper';
-import { CreateRoleService, DeleteRoleService, GetRoleService, UpdateRoleService } from '@/service';
+import {
+  CreateRoleService,
+  DeleteRoleService,
+  GetPermissionsService,
+  GetRoleService,
+  UpdateRoleService,
+} from '@/service';
 import { IRole } from '@/types';
 import { Request, Response, Router } from 'express';
 import { RoleMapper } from './role-mapper';
@@ -8,6 +14,25 @@ import { RoleMapper } from './role-mapper';
 export class RoleController {
   public get routes() {
     const router = Router();
+
+    /**
+     * @openapi
+     * /roles/permissions:
+     *   get:
+     *     summary: Get all permissions
+     *     operationId: getPermissions
+     *     security:
+     *       - cookieAuth: []
+     *     responses:
+     *       200:
+     *         description: The request was successful.
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
+     *     tags:
+     *       - Roles
+     */
+    router.get('/roles/permissions', protectedEndpoint(this.getPermissions));
 
     /**
      * @openapi
@@ -173,5 +198,11 @@ export class RoleController {
     const service = new DeleteRoleService(getContext());
     await service.delete(id);
     return noContentResponse(res);
+  };
+
+  private getPermissions = async (req: Request, res: Response) => {
+    const service = new GetPermissionsService(getContext());
+    const data = await service.getAll();
+    return okResponse(res, data);
   };
 }
