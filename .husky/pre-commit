@@ -16,6 +16,7 @@ title() {
 title "OpenAPI"
 yarn generate-openapi
 
-# TODO: Linting
+title "Test"
+yarn test
 
-# TODO: Tests
+# TODO: Linting
