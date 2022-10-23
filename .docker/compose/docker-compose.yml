@@ -23,5 +23,8 @@ services:
     env_file: ../../.env.defaults
     ports:
       - 8011:80
+    volumes:
+      - ../resources/pgadmin/servers.json:/pgadmin4/servers.json
+      # TODO: Make pgpass work, load it into the correct place on build
     depends_on:
       - postgres
