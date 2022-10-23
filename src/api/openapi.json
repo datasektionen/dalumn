@@ -172,13 +172,13 @@
             "type": "string",
             "description": "URL to user's image"
           },
-          "googleId": {
-            "type": "string",
-            "description": "User's Google account id",
-            "readOnly": true
-          },
           "verified": {
             "type": "boolean",
+            "readOnly": true
+          },
+          "roleId": {
+            "type": "string",
+            "format": "uuid",
             "readOnly": true
           },
           "banned": {
@@ -887,6 +887,96 @@
         },
         "tags": [
           "Roles"
+        ]
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "Get a list of users",
+        "operationId": "getUsers",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "description": "The number of items to skip before starting to collect the result set.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "description": "The numbers of items to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "description": "The order of the result set.",
+            "example": "id~desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "query",
+            "description": "The roleId of the user.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "verified",
+            "in": "query",
+            "description": "If the user is verified or not.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "banned",
+            "in": "query",
+            "description": "If the user is banned or not.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request was successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was invalid and could/would not be processed."
+          },
+          "401": {
+            "description": "The request was unauthorized."
+          },
+          "403": {
+            "description": "The request was forbidden."
+          }
+        },
+        "tags": [
+          "Users"
         ]
       }
     },

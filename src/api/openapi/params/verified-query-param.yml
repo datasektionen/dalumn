@@ -1,0 +1,6 @@
+x-template: &verifiedQueryParam
+  name: verified
+  in: query
+  description: If the user is verified or not.
+  schema:
+    type: boolean

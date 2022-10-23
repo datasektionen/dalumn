@@ -25,12 +25,12 @@ export type IPartialUser = Pick<IUser, 'id'> & Partial<IUser>;
  *         image:
  *           type: string
  *           description: URL to user's image
- *         googleId:
- *           type: string
- *           description: User's Google account id
- *           readOnly: true
  *         verified:
  *           type: boolean
+ *           readOnly: true
+ *         roleId:
+ *           type: string
+ *           format: uuid
  *           readOnly: true
  *         banned:
  *           type: boolean
@@ -46,11 +46,11 @@ export type IPartialUser = Pick<IUser, 'id'> & Partial<IUser>;
 export interface UserDto {
   id: string;
   name: string;
-  googleId: string;
   image: string;
   email: string;
   updatedAt: Date;
   createdAt: Date;
   verified: boolean;
   banned: boolean;
+  roleId: string | null;
 }

@@ -1,0 +1,6 @@
+x-template: &bannedQueryParam
+  name: banned
+  in: query
+  description: If the user is banned or not.
+  schema:
+    type: boolean

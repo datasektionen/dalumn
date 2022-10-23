@@ -1,4 +1,5 @@
 import { IEmailService } from './interfaces';
+import { Permission, Permissions } from './permissions';
 
 export type IRequestContext = {
   requestId: string;
@@ -6,5 +7,6 @@ export type IRequestContext = {
   userId: string;
   userVerified: boolean;
   userBanned: boolean;
-  userPermissions: string[];
+  userPermissions: Permissions;
+  hasPermission: (permission: Permission) => boolean;
 };
