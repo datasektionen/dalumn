@@ -4,7 +4,7 @@
   "scripts": {
     "prettier": "prettier --write .",
     "prepare": "ts-patch install -s && husky install",
-    "dev-api": "ts-node-dev --respawn --transpile-only --exit-child --clear src/api/index.ts",
+    "dev-api": "ts-node-dev --require dotenv/config --respawn --transpile-only --exit-child --clear src/api/index.ts",
     "dev-web": "echo \"TODO\"",
     "dev": "concurrently \"yarn dev-api\" \"yarn dev-web\"",
     "build": "echo \"TODO, use docker to run prod\"",
