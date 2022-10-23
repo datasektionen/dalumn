@@ -1,4 +1,5 @@
 import { ALL_PERMISSIONS, INewRole, IPartialUpdateRole, IRole, IUpdateRole, PermissionsEnum, RoleDto } from '@/types';
+import { isObjectKey } from '@/utils';
 
 export class RoleMapper {
   public static toRoleDto(role: IRole): RoleDto {
@@ -12,14 +13,14 @@ export class RoleMapper {
     };
   }
 
-  public static toRole(roleDto: RoleDto): IRole {
+  public static newRole(): IRole {
     return {
-      id: roleDto.id,
-      name: roleDto.name,
-      description: roleDto.description,
-      createdAt: roleDto.createdAt,
-      updatedAt: roleDto.updatedAt,
-      permissions: roleDto.permissions,
+      id: '',
+      name: '',
+      description: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      permissions: [],
     };
   }
 
@@ -44,7 +45,6 @@ export class RoleMapper {
 
   // https://stackoverflow.com/a/11040508
   public static isProperty(property: string): boolean {
-    const a = RoleMapper.toRole({} as RoleDto);
-    return !!a.hasOwnProperty(property);
+    return isObjectKey(property, RoleMapper.newRole());
   }
 }

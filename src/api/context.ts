@@ -1,7 +1,7 @@
 import { UnauthorizedError, uuid } from '@/common';
 import { GroupRepository, RoleRepository, UserRepository } from '@/data';
 import { IContext } from '@/service';
-import { IEmailService, IUser } from '@/types';
+import { IEmailService, IUser, Permission, Permissions } from '@/types';
 import { EmailServiceFactory } from '@/utils';
 import { Request, Response } from 'express';
 
@@ -39,6 +39,10 @@ export class Context implements IContext {
 
   public get userPermissions() {
     // This field in the cookie is set upon login. See auth-controller for details
-    return (this.req.user as any).permissions;
+    return (this.req.user as any).permissions as Permissions;
+  }
+
+  public hasPermission(permission: Permission): boolean {
+    return this.userPermissions.includes(permission);
   }
 }

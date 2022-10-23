@@ -1,4 +1,5 @@
 import { GroupDto, IGroup, INewGroup, IUpdateGroup } from '@/types';
+import { isObjectKey } from '@/utils';
 
 export class GroupMapper {
   public static toGroupDto(group: IGroup): GroupDto {
@@ -11,13 +12,14 @@ export class GroupMapper {
     };
   }
 
-  public static toGroup(groupDto: GroupDto): IGroup {
+  // Used by isProperty. Represents all valid keys of the entity.
+  private static newGroup(): IGroup {
     return {
-      id: groupDto.id,
-      name: groupDto.name,
-      bio: groupDto.bio,
-      createdAt: groupDto.createdAt,
-      updatedAt: groupDto.updatedAt,
+      id: '',
+      name: '',
+      bio: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
     };
   }
 
@@ -28,9 +30,8 @@ export class GroupMapper {
     };
   }
 
-  // https://stackoverflow.com/a/11040508
+  // Used to validate orderBy keys
   public static isProperty(property: string): boolean {
-    const a = GroupMapper.toGroup({} as GroupDto);
-    return !!a.hasOwnProperty(property);
+    return isObjectKey(property, GroupMapper.newGroup());
   }
 }

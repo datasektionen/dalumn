@@ -1,10 +1,40 @@
-import { getContext, noContentResponse, okResponse, protectedEndpoint } from '@/api/utils';
-import { BanUserService, UpdateUserService, VerifyUserService } from '@/service';
+import { getContext, noContentResponse, okResponse, paginatedResponse, protectedEndpoint } from '@/api/utils';
+import { getPaginationOptions } from '@/api/utils/pagination-helper';
+import { BanUserService, GetUserService, UpdateUserService, VerifyUserService } from '@/service';
+import { IUser } from '@/types';
 import { Request, Response, Router } from 'express';
+import { UserMapper } from './user-mapper';
 
 export class UserController {
   public get routes(): Router {
     const router = Router();
+
+    /**
+     * @openapi
+     * /users:
+     *   get:
+     *     summary: Get a list of users
+     *     operationId: getUsers
+     *     security:
+     *       - cookieAuth: []
+     *     parameters:
+     *       - *skipQueryParam
+     *       - *takeQueryParam
+     *       - *orderByQueryParam
+     *       - *roleIdQueryParam
+     *       - *verifiedQueryParam
+     *       - *bannedQueryParam
+     *     responses:
+     *       200:
+     *         description: The request was successful.
+     *         content: *userContent
+     *       400: *badRequestResponse
+     *       401: *unauthorizedResponse
+     *       403: *forbiddenResponse
+     *     tags:
+     *       - Users
+     */
+    router.get('/users', protectedEndpoint(this.getMany));
 
     /**
      * @openapi
@@ -120,6 +150,15 @@ export class UserController {
 
     return router;
   }
+
+  private getMany = async (req: Request, res: Response) => {
+    const pagination = getPaginationOptions<IUser>(req, UserMapper.isProperty);
+
+    const service = new GetUserService(getContext());
+    const data = await service.getMany(pagination);
+
+    return paginatedResponse<IUser>(res, '/users', data, UserMapper.toUserDto);
+  };
 
   private verify = async (req: Request, res: Response) => {
     const ids = req.body;

@@ -71,6 +71,12 @@ export class UserRepository {
     });
   };
 
+  public find = async (options: PaginationOptions<User>): Promise<User[]> => {
+    return catchErrors(async () => {
+      return await prisma.user.findMany(options);
+    });
+  };
+
   public setRole = async (userId: string, roleId: string) => {
     return catchErrors(async () => {
       return await prisma.user.update({ where: { id: userId }, data: { Role: { connect: { id: roleId } } } });

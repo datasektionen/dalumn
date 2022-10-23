@@ -1,0 +1,7 @@
+x-template: &roleIdQueryParam
+  name: roleId
+  in: query
+  description: The roleId of the user.
+  schema:
+    type: string
+    format: uuid
