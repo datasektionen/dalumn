@@ -19,9 +19,6 @@ export type IPartialUser = Pick<IUser, 'id'> & Partial<IUser>;
  *           type: string
  *           description: The name of the user
  *           example: Axel Elmarsson
- *         email:
- *           type: string
- *           format: email
  *         image:
  *           type: string
  *           description: URL to user's image
@@ -47,7 +44,6 @@ export interface UserDto {
   id: string;
   name: string;
   image: string;
-  email: string;
   updatedAt: Date;
   createdAt: Date;
   verified: boolean;

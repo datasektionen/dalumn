@@ -1,13 +1,12 @@
 import { INewGroup, IUpdateGroup, IUser, UserDto } from '@/types';
+import { isObjectKey } from '@/utils';
 
 export class UserMapper {
-  // TODO: don't provide email, banned, verified if no access
   public static toUserDto(user: IUser): UserDto {
     return {
       id: user.id,
       name: user.name,
       banned: user.banned,
-      email: user.email,
       image: user.image,
       verified: user.verified,
       createdAt: user.createdAt,
@@ -16,18 +15,19 @@ export class UserMapper {
     };
   }
 
-  public static toUser(userDto: UserDto): IUser {
+  // Used by isProperty. Represents all valid keys of the entity
+  private static newUser(): IUser {
     return {
-      id: userDto.id,
-      name: userDto.name,
-      banned: userDto.banned,
-      email: userDto.email,
+      id: '',
+      name: '',
+      banned: false,
+      email: '',
       googleId: '',
-      image: userDto.image,
-      createdAt: userDto.createdAt,
-      updatedAt: userDto.updatedAt,
+      image: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
       roleId: '',
-      verified: userDto.verified,
+      verified: false,
     };
   }
 
@@ -38,9 +38,8 @@ export class UserMapper {
     };
   }
 
-  // https://stackoverflow.com/a/11040508
+  // Used to validate orderBy keys
   public static isProperty(property: string): boolean {
-    const a = UserMapper.toUser({} as UserDto);
-    return !!a.hasOwnProperty(property);
+    return isObjectKey<IUser>(property, UserMapper.newUser());
   }
 }

@@ -17,12 +17,6 @@ export class GetUserService {
     const data = await this.repos.user.find(options);
     const count = await this.repos.user.count(options);
 
-    if (this.context.hasPermission('user.verify')) {
-    }
-
-    if (!this.context.hasPermission('user.ban')) {
-    }
-
     return paginate(data, count, options);
   }
 }
