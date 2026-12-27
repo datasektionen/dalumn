@@ -1,0 +1,9 @@
+ARG GO_VERSION=1.27
+FROM golang:${GO_VERSION}-alpine
+RUN apk add --no-cache nginx
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+EXPOSE 3000 7003
+CMD ["sh", "-c", "nginx && go run ."]

@@ -1,0 +1,61 @@
+{{define "join_requests.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Join requests</h1></div>
+<main class="main-content join-requests-page">
+  <div class="table-scroll">
+    <table class="global-request-table">
+      <thead><tr><th scope="col">Mailing list</th><th scope="col">Requester</th><th scope="col">Email</th><th scope="col">User type</th><th scope="col">Motivation</th><th scope="col">Decision</th></tr></thead>
+      <tbody>
+        {{range .Data.Requests}}
+        <tr>
+          <td data-label="Mailing list"><a href="/lists/{{.List.Domain}}/{{.List.ID}}">{{.List.Name}}</a></td>
+          <td data-label="Requester">{{.RequesterName}}</td>
+          <td data-label="Email">{{.RequesterEmail}}</td>
+          <td data-label="User type">{{.UserType}}</td>
+          <td data-label="Motivation" class="request-motivation">{{.Request.Motivation}}</td>
+          <td data-label="Decision">
+            <div class="global-request-actions">
+              <form method="post" action="/requests/{{.Request.ID}}/approve"><button class="btn" type="submit">Approve</button></form>
+              <button class="btn btn-danger" type="button" data-deny-action="/requests/{{.Request.ID}}/deny" data-requester="{{.RequesterName}}" data-list="{{.List.Name}}" aria-haspopup="dialog" aria-controls="deny-request-dialog">Deny</button>
+            </div>
+          </td>
+        </tr>
+        {{else}}
+        <tr><td class="no-pending-row" colspan="6">No pending join requests in lists you manage.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</main>
+<dialog id="deny-request-dialog" class="deny-request-dialog" aria-labelledby="deny-request-title" aria-describedby="deny-request-context">
+  <form method="post" id="deny-request-form">
+    <h2 id="deny-request-title">Deny join request</h2>
+    <p id="deny-request-context"></p>
+    <label for="deny-reason">Reason for denial</label>
+    <textarea id="deny-reason" name="reason" required minlength="3" maxlength="2000" autofocus></textarea>
+    <div class="deny-dialog-actions">
+      <button class="btn btn-secondary" type="button" id="cancel-denial">Cancel</button>
+      <button class="btn btn-danger" type="submit">Confirm Denial</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  const denialDialog = document.getElementById('deny-request-dialog');
+  const denialForm = document.getElementById('deny-request-form');
+  document.querySelectorAll('[data-deny-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      denialForm.reset();
+      denialForm.action = button.dataset.denyAction;
+      document.getElementById('deny-request-context').textContent = button.dataset.requester + ' / ' + button.dataset.list;
+      denialDialog.showModal();
+    });
+  });
+  document.getElementById('cancel-denial').addEventListener('click', () => denialDialog.close());
+</script>
+</body>
+</html>
+{{end}}

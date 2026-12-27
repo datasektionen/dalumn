@@ -1,0 +1,26 @@
+{{define "email_login.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Email sign-in</h1></div>
+<main class="main-content">
+  <section class="card">
+    {{if .Data.Sent}}
+    <p role="status">If you can access that inbox, a sign-in link is on its way. The link expires in 15 minutes.</p>
+    {{else}}
+    <p>For alumni who do not use Datasektionen SSO.</p>
+    <form class="crud-form" method="post" action="/email/login">
+      <input type="hidden" name="return_to" value="{{.Data.ReturnTo}}">
+      <label for="email">Email address</label>
+      <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+      <button class="btn" type="submit">Send sign-in link</button>
+    </form>
+    {{end}}
+    <p><a href="/login?return_to={{urlquery .Data.ReturnTo}}">Sign in with SSO</a></p>
+  </section>
+</main>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,74 @@
+{{define "list.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>{{.Data.List.Name}}</h1></div>
+<main class="main-content">
+  <section id="membership" class="card">
+    <h2>List information</h2>
+    <dl class="list-information">
+      <div><dt>Name</dt><dd>{{.Data.List.Name}}</dd></div>
+      <div><dt>Purpose</dt><dd>{{if .Data.List.Description}}{{.Data.List.Description}}{{else}}No description provided.{{end}}</dd></div>
+      <div><dt>Access</dt><dd>{{if .Data.List.Private}}Private{{else}}Public{{end}}</dd></div>
+      <div><dt>Managed by</dt><dd>{{range $index, $manager := .Data.Managers}}{{if $index}}, {{end}}{{if $manager.Name}}{{$manager.Name}}{{else}}{{$manager.Username}}{{end}}{{else}}No admins listed.{{end}}</dd></div>
+    </dl>
+    <h3 class="membership-subtitle">Your membership</h3>
+    {{if not .LoggedIn}}<p><a href="/sign-in?return_to={{urlquery (printf "/lists/%s/%s" .Data.List.Domain .Data.List.ID)}}">Sign in</a> or <a href="/email/login?return_to={{urlquery (printf "/lists/%s/%s" .Data.List.Domain .Data.List.ID)}}">use an email link</a> to join this list.</p>
+    {{else if .Data.Member}}<p>You are a member of this list.</p>
+    <form method="post" action="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/leave" onsubmit="return confirm('Leave this list?')"><input type="hidden" name="confirmed" value="true"><button class="btn btn-danger" type="submit">Leave list</button></form>
+    {{else if .Data.IsManager}}<p>As a list admin, you can join without requesting approval.</p>
+    <form method="post" action="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/join"><button class="btn" type="submit">Join list</button></form>
+    {{else if .Data.Pending}}<p>Your request is pending.</p>
+    <form class="crud-form" method="post" action="/requests/{{.Data.Pending.ID}}/edit"><label for="motivation">Edit motivation</label><textarea class="form-control" id="motivation" name="motivation" required minlength="3" maxlength="2000">{{.Data.Pending.Motivation}}</textarea><button class="btn" type="submit">Save motivation</button></form>
+    <form method="post" action="/requests/{{.Data.Pending.ID}}/cancel"><button class="btn btn-secondary" type="submit">Cancel request</button></form>
+    {{else if .Data.List.Private}}<form class="crud-form" method="post" action="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/requests"><label for="motivation">Why would you like to join?</label><textarea class="form-control" id="motivation" name="motivation" required minlength="3" maxlength="2000"></textarea><button class="btn" type="submit">Request to join</button></form>
+    {{else}}<form method="post" action="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/join"><button class="btn" type="submit">Join list</button></form>{{end}}
+  </section>
+  {{if .Data.IsManager}}
+  <section id="members" class="card">
+    <h2>Members of {{.Data.List.Name}}</h2>
+    <div class="table-scroll">
+      <table class="member-table">
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">User type</th><th scope="col">Reason</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {{range .Data.Members}}
+          <tr>
+            <td>{{if .Name}}{{.Name}}{{else if .Username}}{{.Username}}{{else}}{{.Email}}{{end}}</td>
+            <td>{{.Email}}</td>
+            <td>{{if .Admin}}Admin{{if eq .Type "sso"}} / SSO{{else if eq .Type "magic-link"}} / Magic link{{else if eq .Type "email"}} / Email{{end}}{{else if eq .Type "sso"}}SSO{{else if eq .Type "magic-link"}}Magic link{{else}}Email{{end}}</td>
+            <td>{{if .ReasonEditable}}<form class="reason-edit-form" method="post" action="/lists/{{$.Data.List.Domain}}/{{$.Data.List.ID}}/members/{{if eq .Type "sso"}}{{.Username}}{{else}}email:{{.Email}}{{end}}/reason"><textarea class="form-control reason-input" name="reason" minlength="3" maxlength="2000" required aria-label="Reason for {{if .Name}}{{.Name}}{{else}}{{.Email}}{{end}}">{{.Reason}}</textarea><button class="btn btn-secondary" type="submit">Save</button></form>{{else if .Reason}}{{.Reason}}{{else}}Not recorded{{end}}</td>
+            <td class="member-action">{{if .Removable}}<form method="post" action="/lists/{{$.Data.List.Domain}}/{{$.Data.List.ID}}/members/{{if eq .Type "email"}}email:{{.Email}}{{else}}{{.Username}}{{end}}/remove" onsubmit="return confirm('Remove this member from the list?')"><button class="remove-button" type="submit" aria-label="Remove member" title="Remove member">&times;</button></form>{{end}}</td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5">No members.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="add-email" class="card">
+    <h2>Add email member</h2>
+    <form class="crud-form" method="post" action="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/members/email">
+      <label for="email">Email address</label>
+      <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+      <label for="member-name">Name</label>
+      <input class="form-control" id="member-name" name="name" maxlength="150" required>
+      <label for="member-reason">Reason for being on the list</label>
+      <textarea class="form-control" id="member-reason" name="reason" minlength="3" maxlength="2000" required></textarea>
+      <button class="btn" type="submit">Add member</button>
+    </form>
+  </section>
+  <section id="recipients" class="card">
+    <h2>Recipients</h2>
+    <p>Deduplicated addresses, resolved at request time.</p>
+    <label for="recipients-list">Email addresses</label>
+    <textarea class="form-control" id="recipients-list" readonly>{{range $index, $email := .Data.Recipients}}{{if $index}}, {{end}}{{$email}}{{end}}</textarea>
+    <p><a class="btn" href="/lists/{{.Data.List.Domain}}/{{.Data.List.ID}}/recipients.csv">Download CSV</a></p>
+  </section>
+  {{end}}
+</main>
+</body>
+</html>
+{{end}}

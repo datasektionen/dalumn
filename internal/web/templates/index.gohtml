@@ -1,0 +1,56 @@
+{{define "index.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Mailing lists</h1></div>
+<main class="main-content list-catalogue">
+  {{if .LoggedIn}}<p class="account-status">{{if .EmailLogin}}Signed in as {{.User.Email}}{{else}}Signed in as {{.User.Name}} ({{.User.Username}}){{end}}</p>{{end}}
+  {{if not .LoggedIn}}<p><a href="/sign-in">Sign in</a> · <a href="/email/login">Email sign-in for alumni</a></p>{{end}}
+  {{if .Data.PublicLists}}
+  <section class="catalogue-section" aria-labelledby="public-lists-title">
+    <header class="catalogue-section-header"><h2 id="public-lists-title">Public lists</h2><span class="catalogue-count">{{len .Data.PublicLists}}</span></header>
+    <div class="list-grid">{{range .Data.PublicLists}}{{template "catalogue-card" .}}{{end}}</div>
+  </section>
+  {{end}}
+  <section class="catalogue-section" aria-labelledby="private-lists-title">
+    <header class="catalogue-section-header"><h2 id="private-lists-title">Private lists</h2><span class="catalogue-count" id="private-list-count">{{len .Data.PrivateLists}}</span></header>
+    {{if .Data.PrivateLists}}
+    <label class="visually-hidden" for="private-list-search">Search private lists</label>
+    <input class="form-control catalogue-search" id="private-list-search" type="search" placeholder="Search private lists" autocomplete="off">
+    <div class="list-grid" id="private-list-grid">{{range .Data.PrivateLists}}{{template "catalogue-card" .}}{{end}}</div>
+    <p class="catalogue-empty" id="private-list-empty" role="status" hidden>No matching private lists.</p>
+    {{else}}<p class="catalogue-empty">No private lists are available.</p>{{end}}
+  </section>
+</main>
+<script>
+  const privateSearch = document.getElementById('private-list-search');
+  if (privateSearch) {
+    const cards = Array.from(document.querySelectorAll('#private-list-grid .list-row'));
+    privateSearch.addEventListener('input', () => {
+      const query = privateSearch.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        card.hidden = !card.textContent.toLocaleLowerCase().includes(query);
+        if (!card.hidden) visible++;
+      });
+      document.getElementById('private-list-count').textContent = visible;
+      document.getElementById('private-list-empty').hidden = visible !== 0;
+    });
+  }
+</script>
+</body>
+</html>
+{{end}}
+
+{{define "catalogue-card"}}
+  <a class="list-row" href="/lists/{{.List.Domain}}/{{.List.ID}}" aria-labelledby="list-title-{{.List.Domain}}-{{.List.ID}}">
+    <div class="list-card-header"><h3 id="list-title-{{.List.Domain}}-{{.List.ID}}">{{.List.Name}}</h3><span class="list-visibility {{if .List.Private}}list-visibility-private{{else}}list-visibility-public{{end}}">{{if .List.Private}}Private{{else}}Public{{end}}</span></div>
+    <p class="list-description">{{.List.Description}}</p>
+    <div class="list-card-footer">
+      <p class="list-member-count">{{.MemberCount}} {{if eq .MemberCount 1}}member{{else}}members{{end}}</p>
+      {{if .Managers}}<p class="list-administrators">Admins: {{range $index, $manager := .Managers}}{{if $index}}, {{end}}{{if $manager.Name}}{{$manager.Name}}{{else}}{{$manager.Username}}{{end}}{{end}}</p>{{end}}
+    </div>
+  </a>
+{{end}}

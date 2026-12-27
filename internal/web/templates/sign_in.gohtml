@@ -1,0 +1,19 @@
+{{define "sign_in.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Sign in to dAlumn</h1></div>
+<main class="main-content">
+  <section class="card">
+    <h2>Choose how to sign in</h2>
+    <div class="btn-group">
+      <a class="btn" href="/login?return_to={{urlquery .Data.ReturnTo}}">Datasektionen SSO</a>
+      <a class="btn btn-secondary" href="/email/login?return_to={{urlquery .Data.ReturnTo}}">Email link</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
+{{end}}

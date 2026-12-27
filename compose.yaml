@@ -1,0 +1,97 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: ["sh", "-c", "nginx && go run ./cmd/migrate up && go run ."]
+    init: true
+    ports:
+      - "3000:3000"
+      - "7003:7003"
+    environment:
+      APP_ENV: development
+      SERVER_PORT: "3000"
+      SERVER_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/dalumn?sslmode=disable
+      OIDC_PROVIDER: http://localhost:7003
+      OIDC_CLIENT_ID: client-id
+      OIDC_CLIENT_SECRET: client-secret
+      OIDC_REDIRECT_URL: http://localhost:3000/auth/callback
+      APP_SECRET_KEY: development-secret-key-change-me-before-deploy
+      SYSTEM_ADMINS: ${SYSTEM_ADMINS:-turetek}
+      HIVE_BASE_URL: ${HIVE_BASE_URL:-https://hive.datasektionen.se/api/v1}
+      HIVE_API_TOKEN: ${HIVE_API_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      nyckeln:
+        condition: service_started
+    configs:
+      - source: nginx.conf
+        target: /etc/nginx/nginx.conf
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dalumn
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d dalumn -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  nyckeln:
+    image: ghcr.io/datasektionen/nyckeln-under-dorrmattan
+    configs:
+      - source: nyckeln.yaml
+        target: /config.yaml
+
+configs:
+  nginx.conf:
+    content: |
+      events {}
+      http {
+        server {
+          listen 7003;
+          location / {
+            proxy_pass http://nyckeln:7003;
+          }
+        }
+      }
+  nyckeln.yaml:
+    content: |
+      clients:
+        - id: "client-id"
+          secret: "client-secret"
+          redirect_uris:
+            - http://localhost:3000/auth/callback
+      users:
+        - ug_kth_id: kth-id-1
+          kth_id: turetek
+          email: turetek@kth.se
+          first_name: Ture
+          family_name: Teknolog
+          year_tag: D-83
+        - ug_kth_id: kth-id-2
+          kth_id: diadat
+          email: diadat@kth.se
+          first_name: Diana
+          family_name: Datalog
+          year_tag: D-83
+        - ug_kth_id: kth-id-3
+          kth_id: marmed
+          email: marmed@kth.se
+          first_name: Martin
+          family_name: Median
+          year_tag: Me-02
+        - ug_kth_id: kth-id-4
+          kth_id: doufis
+          email: doufis@kth.se
+          first_name: Douglas
+          family_name: Fischer
+          year_tag: D-22

@@ -1,0 +1,20 @@
+{{define "magic_verify.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Confirm email sign-in</h1></div>
+<main class="main-content">
+  <section class="card">
+    <p>Continue to dAlumn to finish signing in.</p>
+    <form method="post" action="/email/verify">
+      <input type="hidden" name="token" value="{{.Data.Token}}">
+      <input type="hidden" name="return_to" value="{{.Data.ReturnTo}}">
+      <button class="btn" type="submit">Continue</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
+{{end}}

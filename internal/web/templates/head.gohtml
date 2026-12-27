@@ -1,0 +1,19 @@
+{{define "head.gohtml"}}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/main.css">
+  <link rel="stylesheet" href="https://aurora.datasektionen.se" type="text/css">
+  <script>
+    window.methone_conf = {
+      system_name: "dAlumn",
+      color_scheme: "blue_grey",
+      login_text: {{if .LoggedIn}}"Logga ut"{{else}}"Logga in"{{end}},
+      login_href: {{if .LoggedIn}}"/logout"{{else}}"/sign-in"{{end}},
+      links: [{ str: "Listor", href: "/" }{{if and .LoggedIn (not .EmailLogin)}}, { str: "Join Requests", href: "/requests" }{{end}}{{if .SystemAdmin}}, { str: "Members", href: "/members" }{{end}}]
+    };
+  </script>
+  <script async src="https://methone.datasektionen.se/bar.js"></script>
+</head>
+{{end}}

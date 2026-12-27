@@ -1,0 +1,100 @@
+{{define "member_directory.gohtml"}}
+<!doctype html>
+<html lang="en">
+{{template "head.gohtml" .}}
+<body>
+<div id="methone-container-replace"></div>
+<div class="page-title"><h1>Members</h1></div>
+<main class="main-content member-directory-page">
+  <form class="directory-filters" method="get" action="/members">
+    <input type="hidden" name="sort" value="{{.Data.SortKey}}">
+    <input type="hidden" name="direction" value="{{.Data.SortDirection}}">
+    <div><label for="directory-search">Search</label><input id="directory-search" class="form-control" type="search" name="q" value="{{.Data.Query}}" placeholder="Name, email or motivation"></div>
+    <div><label for="directory-list">Mailing list</label><select id="directory-list" class="form-control" name="list"><option value="">All mailing lists</option>{{range .Data.Lists}}{{$key := printf "%s/%s" .Domain .ID}}<option value="{{$key}}" {{if eq $.Data.ListFilter $key}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+    <div><label for="directory-type">User type</label><select id="directory-type" class="form-control" name="type"><option value="">All user types</option><option value="sso" {{if eq .Data.TypeFilter "sso"}}selected{{end}}>SSO</option><option value="magic-link" {{if eq .Data.TypeFilter "magic-link"}}selected{{end}}>Magic link</option><option value="email" {{if eq .Data.TypeFilter "email"}}selected{{end}}>Email</option></select></div>
+    <a class="btn btn-secondary" href="/members">Reset</a>
+  </form>
+  <p id="directory-status" role="status" hidden></p>
+  <div id="directory-results" aria-live="polite" aria-busy="false">
+  <div class="directory-summary"><p>{{len .Data.Members}} {{if eq (len .Data.Members) 1}}member{{else}}members{{end}}</p><a class="btn" href="{{.Data.ExportURL}}" download>Export CSV</a></div>
+  <div class="table-scroll">
+    <table class="directory-table">
+      <thead><tr>{{range .Data.Headers}}<th scope="col" aria-sort="{{.Sort}}"><a href="{{.URL}}" data-sort="{{.Key}}" data-direction="{{.NextDirection}}" title="Sort by {{.Label}} {{if eq .NextDirection "asc"}}ascending{{else}}descending{{end}}">{{.Label}} <span aria-hidden="true">{{if eq .Sort "ascending"}}&uarr;{{else if eq .Sort "descending"}}&darr;{{else}}&varr;{{end}}</span></a></th>{{end}}</tr></thead>
+      <tbody>{{range .Data.Members}}
+        <tr><td data-label="Name">{{.Name}}</td><td data-label="Email">{{.Email}}</td><td data-label="User type">{{.TypeLabel}}</td><td data-label="Mailing lists"><ul>{{range .Lists}}<li><a href="/lists/{{.Domain}}/{{.ID}}">{{.Name}}</a></li>{{end}}</ul></td><td data-label="Motivations" class="directory-motivations">{{.Motivations}}</td></tr>
+      {{else}}<tr><td colspan="5" class="directory-empty">No matching members.</td></tr>{{end}}</tbody>
+    </table>
+  </div>
+  </div>
+</main>
+<script>
+  const filters = document.querySelector('.directory-filters');
+  const results = document.getElementById('directory-results');
+  const status = document.getElementById('directory-status');
+  let searchTimer;
+  let searchController;
+  let searchRevision = 0;
+
+  async function updateDirectory() {
+    const revision = searchRevision;
+    const target = new URL(filters.action);
+    target.search = new URLSearchParams(new FormData(filters)).toString();
+    searchController = new AbortController();
+    try {
+      const response = await fetch(target, { signal: searchController.signal });
+      if (revision !== searchRevision) return;
+      if (response.redirected) {
+        location.assign(response.url);
+        return;
+      }
+      if (!response.ok) throw new Error('Directory request failed');
+      const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (revision !== searchRevision) return;
+      const nextResults = documentResult.getElementById('directory-results');
+      if (!nextResults) throw new Error('Directory results missing');
+      const focusedSort = results.contains(document.activeElement) ? document.activeElement.dataset.sort : null;
+      results.replaceChildren(...nextResults.childNodes);
+      if (focusedSort) results.querySelector('[data-sort="' + focusedSort + '"]').focus();
+      history.replaceState(null, '', target);
+      status.hidden = true;
+    } catch (error) {
+      if (revision !== searchRevision || error.name === 'AbortError') return;
+      status.textContent = 'Unable to update members. Please try again.';
+      status.hidden = false;
+    } finally {
+      if (revision === searchRevision) results.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function scheduleSearch(delay) {
+    clearTimeout(searchTimer);
+    if (searchController) searchController.abort();
+    searchRevision++;
+    results.setAttribute('aria-busy', 'true');
+    results.querySelector('a[download]').setAttribute('aria-disabled', 'true');
+    searchTimer = setTimeout(updateDirectory, delay);
+  }
+
+  filters.querySelector('input[type="search"]').addEventListener('input', event => {
+    if (!event.isComposing) scheduleSearch(300);
+  });
+  filters.querySelector('input[type="search"]').addEventListener('compositionend', () => scheduleSearch(300));
+  filters.querySelectorAll('select').forEach(select => select.addEventListener('change', () => scheduleSearch(0)));
+  filters.addEventListener('submit', event => {
+    event.preventDefault();
+    scheduleSearch(0);
+  });
+  results.addEventListener('click', event => {
+    const header = event.target.closest('a[data-sort]');
+    if (header && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      filters.elements.namedItem('sort').value = header.dataset.sort;
+      filters.elements.namedItem('direction').value = header.dataset.direction;
+      scheduleSearch(0);
+    }
+    if (event.target.closest('a[download][aria-disabled="true"]')) event.preventDefault();
+  });
+</script>
+</body>
+</html>
+{{end}}
