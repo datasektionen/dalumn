@@ -24,7 +24,7 @@ The token needs these Hive permissions:
 
 The `manage-members` scope is the Hive group domain of the lists. `assign-tags` is scoped by system ID (`dalumn`), not by group domain. If discovery works but the app reports “Unable to load list members”, the token is missing `manage-members` for the list domain. To manage a list in dAlumn, your signed-in username must be a Hive manager of that group.
 
-Hive limits membership length unless the group is tagged with `$hive:appointment-bounds-exemption`. Every list must have that tag; without it, joining fails. Compose applies pending PostgreSQL schema migrations before starting the app.
+Hive limits membership length unless the group is tagged with `$hive:appointment-bounds-exemption`. Every list must have that tag; without it, joining fails.
 
 Run the opt-in live Hive read checks for the `dalumn.internal/public` and `dalumn.internal/private` test groups with:
 
@@ -33,15 +33,6 @@ docker-compose run --rm --build --no-deps -e HIVE_LIVE_TEST=1 app go test ./inte
 ```
 
 The check uses the `HIVE_API_TOKEN` already configured in Compose and performs read-only requests for list discovery, members, managers, and external emails. It is skipped in normal `go test ./...` runs.
-
-When running the app directly, apply the schema after PostgreSQL is available and before starting the server:
-
-```sh
-go run ./cmd/migrate up
-go run .
-```
-
-Roll back the latest schema migration with `go run ./cmd/migrate down`. Running `up` applies all pending numbered migrations.
 
 Run the Go checks with:
 
@@ -65,11 +56,11 @@ go vet ./...
 | `APP_SECRET_KEY`     | local-only development key                                             | GO-auth-yourself session signing key; required outside development (use a random value of at least 32 bytes) |
 | `HIVE_BASE_URL`      | `https://hive.datasektionen.se/api/v1`                                 | Hive v1 API base URL                                                                                    |
 | `HIVE_API_TOKEN`     | empty                                                                  | Hive API token (Bearer); required outside development, enables live Hive in development when set       |
-| `SSO_BASE_URL`       | `http://localhost:8092`                                                | SSO internal API base URL (`/api/users`) outside development; `http://sso.nomad.dsekt.internal` in prod |
-| `SPAM_BASE_URL`      | `http://localhost:8093`                                                | Spam base URL outside development (`/api/legacy/sendmail` is appended)                                  |
+| `SSO_BASE_URL`       | `http://sso.nomad.dsekt.internal`                                      | SSO internal API base URL outside development (`/api/users` is appended)                                |
+| `SPAM_BASE_URL`      | `https://spam.datasektionen.se`                                        | Spam base URL outside development (`/api/legacy/sendmail` is appended)                                  |
 | `SPAM_API_KEY`       | empty                                                                  | Spam API key; required outside development                                                              |
 
-The Hive client in `internal/integrations/http.go` follows Hive's v1 API: managers come from `/members/details`, members are removed by direct membership ID, and external emails are `external-email-user` tag contents. The SSO and Spam payloads are still provisional contracts; confirm them against the live systems before production use.
+The Hive client in `internal/integrations/http.go` follows Hive's v1 API: managers come from `/members/details`, members are removed by direct membership ID, and external emails are `external-email-user` tag contents. SSO profiles come from SSO's internal `GET /api/users` API, and email goes through Spam's legacy sendmail API, the same one cashflow, tiki and harmony use.
 
 ## Routes
 
@@ -89,7 +80,7 @@ Column headers toggle ascending and descending sorting without reloading the pag
 
 ## Database contract for migrations
 
-Schema migrations live in `migrations/` and are applied by `go run ./cmd/migrate up`. `internal/database/requests.go` expects:
+Schema migrations live in `internal/database/migrations/` as `NNN_name.sql`. They are embedded in the binary and any pending ones are applied at startup, before the server listens. There are no down migrations; to change the schema, add a new numbered file and never edit one that has been deployed. `internal/database/requests.go` expects:
 
 - `join_requests`: request ID, username, group domain/ID, motivation, status, created/updated/decision/cancellation timestamps, deciding actor, and denial reason. Enforce `status IN ('pending','approved','denied','canceled')`, denial-reason consistency, and a partial unique index on `(username, group_domain, group_id) WHERE status = 'pending'`.
 - `notification_outbox`: unique request ID, recipient, subject, body, attempts, next-attempt timestamp, sent timestamp, and last error.

@@ -24,8 +24,11 @@ func main() {
 		slog.Error("invalid configuration", "error", err)
 		os.Exit(1)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	db, err := database.Open(ctx, cfg.DatabaseURL)
+	if err == nil {
+		err = database.Migrate(ctx, db)
+	}
 	cancel()
 	if err != nil {
 		slog.Error("database initialization failed", "error", err)

@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    command: ["sh", "-c", "nginx && go run ./cmd/migrate up && go run ."]
     init: true
     ports:
       - "3000:3000"

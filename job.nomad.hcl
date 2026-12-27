@@ -17,35 +17,6 @@ job "dalumn" {
       ]
     }
 
-    task "migrate" {
-      driver = "docker"
-
-      lifecycle {
-        hook    = "prestart"
-        sidecar = false
-      }
-
-      config {
-        image      = var.image_tag
-        entrypoint = ["/usr/local/bin/dalumn-migrate"]
-        args       = ["up"]
-      }
-
-      template {
-        data        = <<ENV
-{{ with nomadVar "nomad/jobs/dalumn" }}
-DATABASE_URL=postgresql://dalumn:{{ .database_password }}@postgres.dsekt.internal:5432/dalumn?sslmode=disable
-{{ end }}
-ENV
-        destination = "local/.env"
-        env         = true
-      }
-
-      resources {
-        memory = 64
-      }
-    }
-
     task "dalumn" {
       driver = "docker"
 
