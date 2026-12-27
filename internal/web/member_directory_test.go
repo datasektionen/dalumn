@@ -33,8 +33,10 @@ func (store *directoryMetadataStore) MagicLinkEmails(context.Context) (map[strin
 	return map[string]struct{}{"alumni@example.org": {}}, nil
 }
 
+var systemAdminUser = auth.User{Username: "systemadmin", Permissions: []auth.Permission{{ID: systemAdminPermission}}}
+
 func TestMemberDirectoryRequiresSystemAdmin(t *testing.T) {
-	server := &Server{systemAdmins: []string{"systemadmin", "email:alumni@example.org"}}
+	server := &Server{}
 	for _, path := range []string{"/members", "/members.csv"} {
 		for _, identity := range []string{"anonymous", "turetek", "email"} {
 			t.Run(path+"/"+identity, func(t *testing.T) {
@@ -53,12 +55,12 @@ func TestMemberDirectoryRequiresSystemAdmin(t *testing.T) {
 			})
 		}
 	}
-	ctx := auth.ContextWithUser(t.Context(), auth.User{Username: "systemadmin"})
-	if (&Server{}).isSystemAdmin(ctx) {
-		t.Fatal("an empty allowlist granted system-admin access")
+	scoped := auth.User{Username: "scoped", Permissions: []auth.Permission{{ID: systemAdminPermission, Scope: "el_private"}}}
+	if server.isSystemAdmin(auth.ContextWithUser(t.Context(), scoped)) {
+		t.Fatal("a scoped admin permission granted system-admin access")
 	}
-	if !server.isSystemAdmin(ctx) {
-		t.Fatal("configured system admin was denied")
+	if !server.isSystemAdmin(auth.ContextWithUser(t.Context(), systemAdminUser)) {
+		t.Fatal("user with the Hive admin permission was denied")
 	}
 }
 
@@ -67,12 +69,14 @@ func TestDirectoryNavigationOnlyForSystemAdmins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := &Server{tmpl: templates, systemAdmins: []string{"systemadmin", "email:alumni@example.org"}}
+	server := &Server{tmpl: templates}
 	for _, identity := range []string{"systemadmin", "turetek", "email", "anonymous"} {
 		t.Run(identity, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodGet, "/", nil)
 			if identity == "email" {
 				request = request.WithContext(contextWithEmailIdentity(request.Context(), "alumni@example.org"))
+			} else if identity == "systemadmin" {
+				request = request.WithContext(auth.ContextWithUser(request.Context(), systemAdminUser))
 			} else if identity != "anonymous" {
 				request = request.WithContext(auth.ContextWithUser(request.Context(), auth.User{Username: identity}))
 			}
@@ -128,7 +132,7 @@ func TestMemberDirectoryMergesMembershipsAndExportsFilteredRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := &Server{
-		hive: mocks.Hive, sso: mocks.SSO, tmpl: templates, systemAdmins: []string{"systemadmin"},
+		hive: mocks.Hive, sso: mocks.SSO, tmpl: templates,
 		requests: &directoryRequestStore{approved: map[string][]model.Request{
 			"dalumn.se/el_private":      {{Username: "marmed", Motivation: "Organize a reunion"}},
 			"dalumn.se/el_dfest_alumni": {{Username: "marmed", Motivation: "Stay in touch"}},
@@ -161,7 +165,7 @@ func TestMemberDirectoryMergesMembershipsAndExportsFilteredRows(t *testing.T) {
 	filters := url.Values{"q": {"REUNION"}, "list": {"dalumn.se/el_private"}, "type": {"sso"}}.Encode()
 	for _, path := range []string{"/members", "/members.csv"} {
 		request := httptest.NewRequest(http.MethodGet, path+"?"+filters, nil)
-		request = request.WithContext(auth.ContextWithUser(request.Context(), auth.User{Username: "systemadmin"}))
+		request = request.WithContext(auth.ContextWithUser(request.Context(), systemAdminUser))
 		response := httptest.NewRecorder()
 		server.memberDirectory(response, request)
 		if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-store" {
@@ -181,7 +185,7 @@ func TestMemberDirectoryMergesMembershipsAndExportsFilteredRows(t *testing.T) {
 	}
 	for _, direction := range []string{"asc", "desc"} {
 		request := httptest.NewRequest(http.MethodGet, "/members.csv?sort=email&direction="+direction, nil)
-		request = request.WithContext(auth.ContextWithUser(request.Context(), auth.User{Username: "systemadmin"}))
+		request = request.WithContext(auth.ContextWithUser(request.Context(), systemAdminUser))
 		response := httptest.NewRecorder()
 		server.memberDirectory(response, request)
 		records, err := csv.NewReader(response.Body).ReadAll()

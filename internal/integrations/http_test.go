@@ -4,11 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/datasektionen/dalumn/internal/model"
 )
 
 type hiveCall struct {
@@ -115,5 +120,64 @@ func TestHiveHTTPExternalEmailsAndErrors(t *testing.T) {
 	var hiveErr *HiveError
 	if !errors.As(err, &hiveErr) || hiveErr.Status != http.StatusNotFound || hiveErr.Key != "tag.unknown" {
 		t.Fatalf("ExternalEmails() error = %v", err)
+	}
+}
+
+func TestSpamHTTPUsesLegacySendmail(t *testing.T) {
+	var path string
+	var body map[string]string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		_ = json.NewDecoder(r.Body).Decode(&body)
+	}))
+	t.Cleanup(server.Close)
+	spam := NewHTTPClients("", "", "", server.URL+"/", "spam-key").Spam
+	err := spam.Send(context.Background(), model.Notification{To: "a@example.org", Subject: "Hi", Body: "Hello"})
+	if err != nil {
+		t.Fatalf("Send() error = %v", err)
+	}
+	want := map[string]string{"from": spamSender, "to": "a@example.org", "subject": "Hi", "content": "Hello", "key": "spam-key"}
+	if path != "/api/legacy/sendmail" || !maps.Equal(body, want) {
+		t.Fatalf("Send() posted %s %v", path, body)
+	}
+}
+
+func TestSSOHTTPLookupUsesInternalUsersAPI(t *testing.T) {
+	var queries []url.Values
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/api/users" {
+			t.Errorf("request = %s %s", r.Method, r.URL.Path)
+		}
+		queries = append(queries, r.URL.Query())
+		users := map[string]any{}
+		for _, username := range r.URL.Query()["u"] {
+			if username != "unknown" {
+				users[username] = map[string]string{"kthid": username, "email": username + "@kth.se", "firstName": "Ture", "familyName": "Teknolog", "yearTag": "D-83"}
+			}
+		}
+		_ = json.NewEncoder(w).Encode(users)
+	}))
+	t.Cleanup(server.Close)
+	sso := NewHTTPClients("", "", server.URL, "", "").SSO
+
+	usernames := []string{"turetek", "unknown", "turetek", ""}
+	for i := range ssoLookupBatch {
+		usernames = append(usernames, fmt.Sprintf("user%d", i))
+	}
+	profiles, err := sso.Lookup(context.Background(), usernames)
+	if err != nil {
+		t.Fatalf("Lookup() error = %v", err)
+	}
+	if len(queries) != 2 || queries[0].Get("format") != "map" || len(queries[0]["u"]) != ssoLookupBatch {
+		t.Fatalf("Lookup() queries = %v", queries)
+	}
+	want := model.Profile{Username: "turetek", Email: "turetek@kth.se", Name: "Ture Teknolog", StartYear: "D-83"}
+	if len(profiles) != ssoLookupBatch+1 || profiles[0] != want {
+		t.Fatalf("Lookup() = %d profiles, first %+v", len(profiles), profiles[0])
+	}
+
+	queries = nil
+	if profiles, err := sso.Lookup(context.Background(), nil); err != nil || len(profiles) != 0 || len(queries) != 0 {
+		t.Fatalf("empty Lookup() = %v, %v after %d requests", profiles, err, len(queries))
 	}
 }

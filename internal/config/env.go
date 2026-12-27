@@ -19,12 +19,12 @@ type Config struct {
 	HiveAPIToken string
 	SSOBaseURL   string
 	SpamBaseURL  string
+	SpamAPIKey   string
 	OIDCProvider string
 	OIDCClientID string
 	OIDCSecret   string
 	OIDCRedirect string
 	AppSecretKey string
-	SystemAdmins string
 }
 
 func Load() Config {
@@ -37,12 +37,12 @@ func Load() Config {
 		HiveAPIToken: os.Getenv("HIVE_API_TOKEN"),
 		SSOBaseURL:   getEnv("SSO_BASE_URL", "http://localhost:8092"),
 		SpamBaseURL:  getEnv("SPAM_BASE_URL", "http://localhost:8093"),
+		SpamAPIKey:   os.Getenv("SPAM_API_KEY"),
 		OIDCProvider: getEnv("OIDC_PROVIDER", "http://localhost:7003"),
 		OIDCClientID: getEnv("OIDC_CLIENT_ID", "client-id"),
 		OIDCSecret:   getEnv("OIDC_CLIENT_SECRET", devOIDCSecret),
 		OIDCRedirect: getEnv("OIDC_REDIRECT_URL", "http://localhost:3000/auth/callback"),
 		AppSecretKey: getEnv("APP_SECRET_KEY", devAppSecretKey),
-		SystemAdmins: getEnv("SYSTEM_ADMINS", ""),
 	}
 }
 
@@ -56,6 +56,9 @@ func (c Config) Validate() error {
 	}
 	if c.OIDCSecret == devOIDCSecret {
 		errs = append(errs, errors.New("OIDC_CLIENT_SECRET must be set outside development"))
+	}
+	if c.SpamAPIKey == "" {
+		errs = append(errs, errors.New("SPAM_API_KEY must be set outside development"))
 	}
 	return errors.Join(errs...)
 }

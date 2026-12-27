@@ -48,7 +48,7 @@ func main() {
 			slog.Error("HIVE_API_TOKEN is required outside development")
 			os.Exit(1)
 		}
-		clients := integrations.NewHTTPClients(cfg.HiveBaseURL, cfg.HiveAPIToken, cfg.SSOBaseURL, cfg.SpamBaseURL)
+		clients := integrations.NewHTTPClients(cfg.HiveBaseURL, cfg.HiveAPIToken, cfg.SSOBaseURL, cfg.SpamBaseURL, cfg.SpamAPIKey)
 		hive, sso, spam = clients.Hive, clients.SSO, clients.Spam
 	}
 	requestStore := database.NewRequestStore(db)

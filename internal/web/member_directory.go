@@ -13,6 +13,8 @@ import (
 	"github.com/datasektionen/dalumn/internal/model"
 )
 
+const systemAdminPermission = "admin"
+
 type directoryMember struct {
 	Name        string
 	Email       string
@@ -38,15 +40,7 @@ func (member directoryMember) TypeLabel() string {
 
 func (s *Server) isSystemAdmin(ctx context.Context) bool {
 	user, loggedIn := auth.FromContext(ctx)
-	if !loggedIn || isEmailIdentity(ctx) || user.Username == "" {
-		return false
-	}
-	for _, username := range s.systemAdmins {
-		if strings.TrimSpace(username) == user.Username {
-			return true
-		}
-	}
-	return false
+	return loggedIn && !isEmailIdentity(ctx) && user.HasPermission(systemAdminPermission)
 }
 
 func (s *Server) memberDirectory(w http.ResponseWriter, r *http.Request) {

@@ -63,11 +63,11 @@ go vet ./...
 | `OIDC_CLIENT_SECRET` | `client-secret`                                                        | OIDC client secret; required outside development                                                        |
 | `OIDC_REDIRECT_URL`  | `http://localhost:3000/auth/callback`                                  | OIDC callback URL                                                                                       |
 | `APP_SECRET_KEY`     | local-only development key                                             | GO-auth-yourself session signing key; required outside development (use a random value of at least 32 bytes) |
-| `SYSTEM_ADMINS`      | empty (Compose defaults to `turetek`)                                  | Comma-separated SSO usernames allowed to access the system-wide member directory and export             |
 | `HIVE_BASE_URL`      | `https://hive.datasektionen.se/api/v1`                                 | Hive v1 API base URL                                                                                    |
 | `HIVE_API_TOKEN`     | empty                                                                  | Hive API token (Bearer); required outside development, enables live Hive in development when set       |
-| `SSO_BASE_URL`       | `http://localhost:8092`                                                | SSO profile API base URL outside development                                                            |
-| `SPAM_BASE_URL`      | `http://localhost:8093`                                                | Spam notification API base URL outside development                                                      |
+| `SSO_BASE_URL`       | `http://localhost:8092`                                                | SSO internal API base URL (`/api/users`) outside development; `http://sso.nomad.dsekt.internal` in prod |
+| `SPAM_BASE_URL`      | `http://localhost:8093`                                                | Spam base URL outside development (`/api/legacy/sendmail` is appended)                                  |
+| `SPAM_API_KEY`       | empty                                                                  | Spam API key; required outside development                                                              |
 
 The Hive client in `internal/integrations/http.go` follows Hive's v1 API: managers come from `/members/details`, members are removed by direct membership ID, and external emails are `external-email-user` tag contents. The SSO and Spam payloads are still provisional contracts; confirm them against the live systems before production use.
 
@@ -79,7 +79,7 @@ Hive is authoritative for membership and per-list manager access. Private join r
 
 ### System-admin member directory
 
-`GET /members` lists current members across public and private mailing lists. Access requires an SSO username explicitly listed in `SYSTEM_ADMINS`; Hive list-manager status does not grant system-admin access, and email sign-ins never qualify. An empty allowlist denies everyone. The Members navigation link is only shown to system admins.
+`GET /members` lists current members across public and private mailing lists. Access requires the unscoped `admin` permission on dAlumn's system in Hive (in Compose, `turetek` has it). Hive list-manager status does not grant system-admin access, and email sign-ins never qualify. Permissions are read at SSO login, so a user must sign in again after the permission changes. The Members navigation link is only shown to system admins.
 
 The directory combines memberships by case-insensitive email address, falling back to SSO username when no email is available. It includes actual members, not non-member list managers. When an email has multiple identity types, SSO takes precedence over Magic link, then Email. Each row retains all mailing lists and concatenates their current motivations, prefixed with the list name.
 

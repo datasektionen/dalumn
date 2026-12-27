@@ -18,7 +18,6 @@ services:
       OIDC_CLIENT_SECRET: client-secret
       OIDC_REDIRECT_URL: http://localhost:3000/auth/callback
       APP_SECRET_KEY: development-secret-key-change-me-before-deploy
-      SYSTEM_ADMINS: ${SYSTEM_ADMINS:-turetek}
       HIVE_BASE_URL: ${HIVE_BASE_URL:-https://hive.datasektionen.se/api/v1}
       HIVE_API_TOKEN: ${HIVE_API_TOKEN:-}
     depends_on:
@@ -95,3 +94,13 @@ configs:
           first_name: Douglas
           family_name: Fischer
           year_tag: D-22
+      hive:
+        groups:
+          - name: dAlumn admins
+            id: dalumn-admins
+            domain: example.com
+            members:
+              - turetek
+            permissions:
+              - id: admin
+                scope: null

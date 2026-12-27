@@ -22,19 +22,17 @@ type HTTPClients struct {
 	Spam Spam
 }
 
-func NewHTTPClients(hiveURL, hiveToken, ssoURL, spamURL string) HTTPClients {
+func NewHTTPClients(hiveURL, hiveToken, ssoURL, spamURL, spamKey string) HTTPClients {
 	client := &http.Client{Timeout: 10 * time.Second}
 	return HTTPClients{
 		Hive: NewHiveHTTP(hiveURL, hiveToken),
 		SSO:  &SSOHTTP{baseURL: strings.TrimRight(ssoURL, "/"), client: client},
-		Spam: &SpamHTTP{baseURL: strings.TrimRight(spamURL, "/"), client: client},
+		Spam: &SpamHTTP{baseURL: strings.TrimRight(spamURL, "/"), key: spamKey, client: client},
 	}
 }
 
 const externalEmailTag = "external-email-user"
 
-// ErrManagerMembership is returned when a user's only membership in a group is
-// their list-admin membership, which dAlumn does not remove.
 var ErrManagerMembership = errors.New("hive: list-admin membership must be changed in Hive")
 
 type HiveHTTP struct {
@@ -125,7 +123,6 @@ func (c *HiveHTTP) RemoveMember(ctx context.Context, domain, id, username string
 		if member.Username != username || member.ID == nil {
 			continue
 		}
-		// Manager memberships grant list-admin rights, which are managed in Hive.
 		if member.Manager {
 			managerOnly = true
 			continue
@@ -221,19 +218,67 @@ type SSOHTTP struct {
 	client  *http.Client
 }
 
-func (c *SSOHTTP) Lookup(ctx context.Context, usernames []string) ([]model.Profile, error) {
-	var profiles []model.Profile
-	err := requestJSON(ctx, c.client, c.baseURL+"/users/lookup", http.MethodPost, map[string][]string{"ids": usernames}, &profiles)
-	return profiles, err
+// ssoLookupBatch bounds the number of usernames per request to keep the
+// query string a reasonable length.
+const ssoLookupBatch = 100
+
+type ssoUser struct {
+	KTHID      string `json:"kthid"`
+	Email      string `json:"email"`
+	FirstName  string `json:"firstName"`
+	FamilyName string `json:"familyName"`
+	YearTag    string `json:"yearTag"`
 }
+
+// Lookup uses SSO's internal GET /api/users API. Unknown usernames are skipped.
+func (c *SSOHTTP) Lookup(ctx context.Context, usernames []string) ([]model.Profile, error) {
+	var unique []string
+	for _, username := range usernames {
+		if username != "" && !slices.Contains(unique, username) {
+			unique = append(unique, username)
+		}
+	}
+	profiles := make([]model.Profile, 0, len(unique))
+	for batch := range slices.Chunk(unique, ssoLookupBatch) {
+		query := url.Values{"format": {"map"}, "u": batch}
+		var users map[string]ssoUser
+		if err := requestJSON(ctx, c.client, c.baseURL+"/api/users?"+query.Encode(), http.MethodGet, nil, &users); err != nil {
+			return nil, err
+		}
+		for _, username := range batch {
+			user, ok := users[username]
+			if !ok {
+				continue
+			}
+			profiles = append(profiles, model.Profile{
+				Username:  user.KTHID,
+				Email:     user.Email,
+				Name:      strings.TrimSpace(user.FirstName + " " + user.FamilyName),
+				StartYear: user.YearTag,
+			})
+		}
+	}
+	return profiles, nil
+}
+
+const spamSender = "dalumn-no-reply@datasektionen.se"
 
 type SpamHTTP struct {
 	baseURL string
+	key     string
 	client  *http.Client
 }
 
+// Send uses Spam's legacy sendmail API, the same one cashflow, tiki and harmony use.
 func (c *SpamHTTP) Send(ctx context.Context, notification model.Notification) error {
-	return requestJSON(ctx, c.client, c.baseURL+"/send", http.MethodPost, notification, nil)
+	body := map[string]string{
+		"from":    spamSender,
+		"to":      notification.To,
+		"subject": notification.Subject,
+		"content": notification.Body,
+		"key":     c.key,
+	}
+	return requestJSON(ctx, c.client, c.baseURL+"/api/legacy/sendmail", http.MethodPost, body, nil)
 }
 
 func requestJSON(ctx context.Context, client *http.Client, target, method string, body, result any) error {

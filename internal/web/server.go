@@ -34,7 +34,6 @@ type Server struct {
 	appEnv       string
 	secretKey    string
 	secureCookie bool
-	systemAdmins []string
 	notifyMu     sync.Mutex
 }
 
@@ -55,7 +54,6 @@ func NewHandler(cfg config.Config, db *sql.DB, requests database.RequestStore, h
 		db: db, requests: requests, hive: hive, sso: sso, spam: spam, tmpl: tmpl,
 		serverURL: strings.TrimRight(cfg.ServerURL, "/"), appEnv: cfg.AppEnv,
 		secretKey: cfg.AppSecretKey, secureCookie: strings.HasPrefix(cfg.ServerURL, "https://"),
-		systemAdmins: strings.Split(cfg.SystemAdmins, ","),
 	}
 	if db != nil {
 		s.magicLinks = database.NewMagicLinkStore(db)
@@ -123,7 +121,6 @@ func (s *Server) ProcessNotifications(ctx context.Context) {
 	}
 }
 
-// notificationRetryDelay doubles from one minute per failed attempt, capped at six hours.
 func notificationRetryDelay(attempts int) time.Duration {
 	delay := time.Minute
 	for range attempts - 1 {

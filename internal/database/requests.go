@@ -12,8 +12,6 @@ import (
 	"github.com/lib/pq"
 )
 
-// MaxNotificationAttempts is how many times a decision email is tried before
-// it is left unsent in the outbox.
 const MaxNotificationAttempts = 10
 
 var (
