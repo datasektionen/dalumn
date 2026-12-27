@@ -1,1 +1,0 @@
-DROP TABLE list_member_reason_overrides;

@@ -218,8 +218,6 @@ type SSOHTTP struct {
 	client  *http.Client
 }
 
-// ssoLookupBatch bounds the number of usernames per request to keep the
-// query string a reasonable length.
 const ssoLookupBatch = 100
 
 type ssoUser struct {
@@ -230,7 +228,6 @@ type ssoUser struct {
 	YearTag    string `json:"yearTag"`
 }
 
-// Lookup uses SSO's internal GET /api/users API. Unknown usernames are skipped.
 func (c *SSOHTTP) Lookup(ctx context.Context, usernames []string) ([]model.Profile, error) {
 	var unique []string
 	for _, username := range usernames {
@@ -269,7 +266,6 @@ type SpamHTTP struct {
 	client  *http.Client
 }
 
-// Send uses Spam's legacy sendmail API, the same one cashflow, tiki and harmony use.
 func (c *SpamHTTP) Send(ctx context.Context, notification model.Notification) error {
 	body := map[string]string{
 		"from":    spamSender,

@@ -44,3 +44,35 @@ CREATE TABLE notification_outbox (
 CREATE INDEX notification_outbox_pending_by_time
     ON notification_outbox (next_attempt_at, id)
     WHERE sent_at IS NULL;
+
+CREATE TABLE magic_link_tokens (
+    token_hash TEXT PRIMARY KEY CHECK (length(token_hash) = 64),
+    email TEXT NOT NULL CHECK (email = lower(btrim(email)) AND btrim(email) <> ''),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    CHECK (expires_at > created_at)
+);
+
+CREATE INDEX magic_link_tokens_recent_email
+    ON magic_link_tokens (email, created_at DESC);
+
+CREATE INDEX magic_link_tokens_pending_expiry
+    ON magic_link_tokens (expires_at)
+    WHERE used_at IS NULL;
+
+CREATE TABLE magic_link_identities (
+    email TEXT PRIMARY KEY CHECK (email = lower(btrim(email)) AND btrim(email) <> ''),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE list_member_metadata (
+    group_domain TEXT NOT NULL CHECK (btrim(group_domain) <> ''),
+    group_id TEXT NOT NULL CHECK (btrim(group_id) <> ''),
+    email TEXT NOT NULL CHECK (email = lower(btrim(email)) AND btrim(email) <> ''),
+    name TEXT NOT NULL CHECK (btrim(name) <> ''),
+    reason TEXT NOT NULL CHECK (btrim(reason) <> ''),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (group_domain, group_id, email)
+);
